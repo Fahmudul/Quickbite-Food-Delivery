@@ -12,10 +12,16 @@ document.addEventListener("DOMContentLoaded", function () {
     // customer's real cart (Active Cart, QB-DEV-018/019) instead of sample data.
     const cart = qbGetCart();
 
+    // Integration (QB-DEV-012/013): coverage and operating status come from the
+    // restaurant's saved profile (features/restaurant/restaurant-store.js).
+    const restaurantRecord = typeof qbFindRestaurantByName === "function"
+        ? qbFindRestaurantByName(cart.restaurant)
+        : null;
+
     const checkout = {
         customerId: 1,
         restaurantActive: true,
-        restaurantZones: ["Dhanmondi", "Mirpur"],
+        restaurantZones: restaurantRecord ? qbRestaurantActiveZones(restaurantRecord) : ["Dhanmondi", "Mirpur"],
         reservationExpiresAt: Date.now() + getReservationSecondsLeft(cart) * 1000,
         reservedItems: cart.items.map(function (item) {
             return { name: item.name, quantity: item.qty, lockedPrice: item.price };

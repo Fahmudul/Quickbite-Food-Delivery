@@ -29,7 +29,8 @@ var QB_NAV_LINKS = {
   ],
   manager: [
     { id: "dashboard", text: "Dashboard", href: "../restaurant/manager-dashboard.html", pages: ["manager-dashboard"] },
-    { id: "restaurant-profile", text: "Restaurant Profile", href: null },
+    { id: "restaurant-profile", text: "Restaurant Profile", href: "../restaurant/manager-restaurant-profile.html",
+      pages: ["manager-restaurant-profile"] },
     { id: "menu", text: "Menu", href: null },
     { id: "inventory", text: "Inventory", href: null },
     { id: "orders", text: "Orders", href: null },

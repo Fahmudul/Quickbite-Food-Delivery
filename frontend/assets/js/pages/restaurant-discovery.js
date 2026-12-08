@@ -4,12 +4,30 @@ document.addEventListener("DOMContentLoaded", function () {
   var restaurantCards = document.querySelectorAll(".restaurant-card");
   var noResultsMessage = document.getElementById("noResultsMessage");
 
+  // Integration (QB-DEV-012): a card linked to a restaurant record uses the
+  // manager's saved profile and delivery zones (features/restaurant/restaurant-store.js).
+  if (typeof qbFindRestaurantById === "function") {
+    restaurantCards.forEach(function (card) {
+      var restaurantId = card.getAttribute("data-restaurant-id");
+      var restaurant = restaurantId ? qbFindRestaurantById(restaurantId) : null;
+      if (!restaurant) {
+        return;
+      }
+
+      card.querySelector(".restaurant-name").textContent = restaurant.name;
+      card.querySelector(".restaurant-meta").textContent = restaurant.cuisine + " • 20-30 min";
+      // A restaurant may serve several zones (FR-06); data-zone holds them space-separated.
+      card.setAttribute("data-zone", qbRestaurantActiveZones(restaurant).join(" ").toLowerCase());
+    });
+  }
+
   function filterByZone() {
     var selectedZone = zoneSelect.value;
     var visibleCount = 0;
 
     restaurantCards.forEach(function (card) {
-      if (card.getAttribute("data-zone") === selectedZone) {
+      var cardZones = (card.getAttribute("data-zone") || "").split(" ");
+      if (cardZones.indexOf(selectedZone) !== -1) {
         card.classList.remove("hidden");
         visibleCount++;
       } else {
