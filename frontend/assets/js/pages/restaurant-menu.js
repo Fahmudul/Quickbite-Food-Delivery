@@ -1,7 +1,11 @@
-// Integration (QB-DEV-012/013/014/015): this page shows restaurant "r-1"
-// as saved by its manager (features/restaurant/restaurant-store.js).
-var MENU_RESTAURANT_ID = "r-1";
+// Integration (QB-DEV-012/013/014/015): this page shows the restaurant named by ?id=
+// (default "r-1", Burger House) as saved by its manager (features/restaurant/restaurant-store.js).
+var MENU_RESTAURANT_ID = new URLSearchParams(window.location.search).get("id") || "r-1";
 var menuRestaurant = typeof qbFindRestaurantById === "function" ? qbFindRestaurantById(MENU_RESTAURANT_ID) : null;
+if (!menuRestaurant && typeof qbFindRestaurantById === "function") {
+  MENU_RESTAURANT_ID = "r-1";
+  menuRestaurant = qbFindRestaurantById(MENU_RESTAURANT_ID);
+}
 var CURRENT_RESTAURANT = menuRestaurant ? menuRestaurant.name : "Burger House";
 
 /* QB-DEV-013: header name, cuisine and operating status, plus a notice when ordering is paused. */

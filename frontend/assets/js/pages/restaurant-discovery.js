@@ -1,6 +1,22 @@
 document.addEventListener("DOMContentLoaded", function () {
 
   var zoneSelect = document.getElementById("deliveryArea");
+
+  // Integration (QB-DEV-009/012): restaurants approved by the admin get a card too,
+  // copied from the Burger House card and linked to restaurant-menu.html?id=...
+  if (typeof qbGetRestaurants === "function") {
+    var templateCard = document.querySelector('.restaurant-card[data-restaurant-id="r-1"]');
+    qbGetRestaurants().forEach(function (restaurant) {
+      if (!templateCard || document.querySelector('.restaurant-card[data-restaurant-id="' + restaurant.id + '"]')) {
+        return;
+      }
+      var newCard = templateCard.cloneNode(true);
+      newCard.setAttribute("data-restaurant-id", restaurant.id);
+      newCard.href = "restaurant-menu.html?id=" + encodeURIComponent(restaurant.id);
+      templateCard.parentNode.appendChild(newCard);
+    });
+  }
+
   var restaurantCards = document.querySelectorAll(".restaurant-card");
   var noResultsMessage = document.getElementById("noResultsMessage");
 
