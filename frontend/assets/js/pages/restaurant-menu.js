@@ -30,9 +30,85 @@ function showRestaurantHeader() {
   }
 }
 
+/*
+ * QB-DEV-014/015: build the menu from the manager's saved items, using the same
+ * markup as the static sample items. Customers see only Available or
+ * Unavailable, never the stock quantity (FR-12).
+ */
+function renderMenuFromStore() {
+  if (!menuRestaurant) {
+    return;
+  }
+
+  var menuList = document.querySelector(".menu-list");
+  menuList.innerHTML = "";
+
+  if (menuRestaurant.menu.length === 0) {
+    var empty = document.createElement("p");
+    empty.className = "menu-notice";
+    empty.textContent = "This restaurant has not added any menu items yet.";
+    menuList.appendChild(empty);
+    return;
+  }
+
+  menuRestaurant.menu.forEach(function (item) {
+    var available = qbIsItemAvailable(menuRestaurant, item);
+
+    var row = document.createElement("div");
+    row.className = "menu-item";
+    row.setAttribute("data-name", item.name);
+    row.setAttribute("data-price", item.price);
+
+    var image = document.createElement("div");
+    image.className = "menu-item-image";
+    if (item.image) {
+      var img = document.createElement("img");
+      img.src = item.image;
+      img.alt = item.name;
+      image.appendChild(img);
+    } else {
+      image.textContent = "Food image";
+    }
+
+    var info = document.createElement("div");
+    info.className = "menu-item-info";
+    var name = document.createElement("h3");
+    name.className = "menu-item-name";
+    name.textContent = item.name;
+    var desc = document.createElement("p");
+    desc.className = "menu-item-desc";
+    desc.textContent = item.description;
+    var price = document.createElement("p");
+    price.className = "menu-item-price";
+    price.textContent = "৳" + item.price;
+    info.appendChild(name);
+    info.appendChild(desc);
+    info.appendChild(price);
+
+    var actions = document.createElement("div");
+    actions.className = "menu-item-actions";
+    var badge = document.createElement("span");
+    badge.className = available ? "status-badge" : "status-badge status-badge-closed";
+    badge.textContent = available ? "Available" : "Unavailable";
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn-add-cart";
+    button.textContent = "Add to cart";
+    button.disabled = !available;
+    actions.appendChild(badge);
+    actions.appendChild(button);
+
+    row.appendChild(image);
+    row.appendChild(info);
+    row.appendChild(actions);
+    menuList.appendChild(row);
+  });
+}
+
 document.addEventListener("DOMContentLoaded", function () {
 
   showRestaurantHeader();
+  renderMenuFromStore();
 
   var addButtons = document.querySelectorAll(".btn-add-cart");
 

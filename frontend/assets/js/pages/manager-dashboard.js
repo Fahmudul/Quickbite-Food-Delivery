@@ -3,7 +3,7 @@ var restaurantOpen = true;
 
 var quickActions = [
   // Integration: href is null for Restaurant Manager screens that are not built yet.
-  { title: "Manage Menu", text: "Add or update food items and prices.", href: null },               // RM-03, QB-DEV-014
+  { title: "Manage Menu", text: "Add or update food items and prices.", href: "manager-menu.html" }, // RM-03, QB-DEV-014
   { title: "Update Inventory", text: "Maintain available item quantities.", href: null },           // RM-05, QB-DEV-015
   { title: "Current Orders", text: "Prepare accepted orders and mark them ready.", href: null },    // RM-07, QB-DEV-028
   { title: "Restaurant Profile", text: "Update restaurant details and delivery zones.", href: "manager-restaurant-profile.html" } // RM-02, QB-DEV-012
