@@ -221,7 +221,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (reservationExpired) {
-      alert("Your cart reservation has expired. Please reserve the items again before checkout.");
+      // Integration (QB-DEV-020): send the customer to CUST-04 Reserve Again.
+      window.location.href = "expired-cart.html";
       return;
     }
 
@@ -234,6 +235,8 @@ document.addEventListener("DOMContentLoaded", function () {
   startReservationCountdown(document.getElementById("reservationCountdown"), function () {
     reservationExpired = true;
     checkoutBtn.disabled = true;
+    // Integration (QB-DEV-020): the draft is kept; CUST-04 lets the customer reserve it again.
+    document.getElementById("reserveAgainLink").classList.remove("hidden");
   });
 
   renderCart();

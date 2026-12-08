@@ -20,7 +20,7 @@ var QB_NAV_LINKS = {
     { id: "restaurants", text: "Restaurants", href: "../customer/restaurant-discovery.html",
       pages: ["restaurant-discovery", "restaurant-menu"] },
     { id: "cart", text: "Cart", href: "../customer/active-cart.html",
-      pages: ["active-cart", "checkout", "payment-retry", "order-confirmation"] },
+      pages: ["active-cart", "expired-cart", "checkout", "payment-retry", "order-confirmation"] },
     { id: "orders", text: "Orders", href: "../customer/order-history.html",
       pages: ["order-history", "current-order-tracking"] },
     { id: "addresses", text: "Addresses", href: "../customer/saved-addresses.html",

@@ -131,6 +131,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
       var cart = JSON.parse(localStorage.getItem("quickbite_cart"));
 
+      // Integration (QB-DEV-020): an expired cart from this restaurant is an unreserved
+      // draft. It must be reserved again (CUST-04) before more items are added.
+      if (menuRestaurant && cart && cart.items && cart.items.length > 0 &&
+          cart.restaurant === CURRENT_RESTAURANT && !qbCartIsReserved(cart)) {
+        alert("Your cart reservation has expired. Reserve your cart again before adding more items.");
+        window.location.href = "expired-cart.html";
+        return;
+      }
+
       if (!cart || !cart.items || cart.items.length === 0) {
         addItemToNewCart(itemName, itemPrice);
       } else if (cart.restaurant === CURRENT_RESTAURANT) {

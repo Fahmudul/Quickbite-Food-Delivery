@@ -361,3 +361,9 @@ body {
     flex-direction: column;
   }
 }
+
+/* Integration (QB-DEV-020): link to CUST-04 when the reservation has expired */
+.reserve-again-link {
+  font-size: 14px;
+  font-weight: 700;
+}

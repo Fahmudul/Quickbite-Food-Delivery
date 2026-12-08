@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickBite | Reserve Your Cart Again</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/pages/expired-cart.css">
+</head>
+<body>
+
+  <header class="customer-header">
+    <div class="customer-header-inner">
+      <a class="customer-brand" href="../customer/restaurant-discovery.html">QuickBite</a>
+      <nav class="customer-nav" aria-label="Customer navigation" data-qb-nav="customer"></nav>
+    </div>
+  </header>
+
+  <main class="page-content">
+
+    <h1 class="page-title" id="pageTitle">Your cart reservation expired</h1>
+
+    <div class="cart-layout" id="draftLayout">
+
+      <section class="cart-main">
+        <div class="expired-notice" role="status">
+          <strong>Reserved quantities were released.</strong>
+          <span>Your selections are saved as a draft. Reserve again to check current prices and stock for every item.</span>
+        </div>
+
+        <div class="draft-items" id="draftItems"></div>
+
+        <div class="result-box hidden" id="resultBox" role="alert"></div>
+      </section>
+
+      <section class="summary-card">
+        <h2 class="card-title">Draft summary</h2>
+        <p class="summary-restaurant" id="summaryRestaurant"></p>
+
+        <div class="summary-row">
+          <span>Items at current prices</span>
+          <span id="summaryTotal">&#2547;0</span>
+        </div>
+        <p class="summary-note">You cannot check out until the cart is reserved again. A new 15-minute window starts when it succeeds.</p>
+
+        <button type="button" class="btn-reserve" id="reserveBtn">Reserve again</button>
+        <a class="btn-outline hidden" id="goToCartLink" href="active-cart.html">Continue to cart</a>
+        <a class="text-link" id="browseLink" href="restaurant-discovery.html">Browse restaurants</a>
+      </section>
+
+    </div>
+
+    <div class="state-card hidden" id="stateCard">
+      <h2 id="stateTitle"></h2>
+      <p id="stateText"></p>
+      <a class="btn-reserve" id="stateLink" href="active-cart.html"></a>
+    </div>
+
+  </main>
+
+  <script src="../../assets/js/core/navigation.js"></script>
+  <script src="../../assets/js/features/restaurant/restaurant-store.js"></script>
+  <script src="../../assets/js/pages/expired-cart.js"></script>
+
+</body>
+</html>
