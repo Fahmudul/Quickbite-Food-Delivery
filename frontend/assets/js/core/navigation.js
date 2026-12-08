@@ -47,7 +47,8 @@ var QB_NAV_LINKS = {
   ],
   admin: [
     { id: "dashboard", text: "Dashboard", href: "../admin/admin-dashboard.html", pages: ["admin-dashboard"] },
-    { id: "restaurant-applications", text: "Restaurant Applications", href: null },
+    { id: "restaurant-applications", text: "Restaurant Applications", href: "../admin/admin-restaurant-applications.html",
+      pages: ["admin-restaurant-applications", "admin-restaurant-review"] },
     { id: "rider-applications", text: "Rider Applications", href: "../admin/admin-rider-applications.html",
       pages: ["admin-rider-applications", "admin-rider-review"] },
     { id: "delivery-zones", text: "Delivery Zones", href: "../admin/admin-delivery-zones.html", pages: ["admin-delivery-zones"] },

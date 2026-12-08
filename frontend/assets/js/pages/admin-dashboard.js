@@ -1,6 +1,6 @@
 // Sidebar navigation is built by assets/js/core/navigation.js (shared QB-DEV-007 layout).
 var quickActions = [
-  { title: "Restaurant Applications", text: "Review pending restaurant registrations.", linkText: "Open", href: null }, // ADMIN-02 not built yet (QB-DEV-009)
+  { title: "Restaurant Applications", text: "Review pending restaurant registrations.", linkText: "Open", href: "admin-restaurant-applications.html" }, // ADMIN-02 (QB-DEV-009)
   { title: "Rider Applications", text: "Approve or reject rider applications.", linkText: "Open", href: "admin-rider-applications.html" },
   { title: "Orders & Riders", text: "Assign available riders and manage active orders.", linkText: "Open", href: "admin-orders-rider-assignment.html" },
   { title: "Delivery Problems", text: "Resolve rider-reported delivery failures.", linkText: "Open", href: "admin-delivery-problem-resolution.html" }

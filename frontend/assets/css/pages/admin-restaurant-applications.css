@@ -1,0 +1,38 @@
+/* ADMIN-02 Restaurant Applications (QB-DEV-009). Shared rules: components/role-page.css */
+
+.applications-grid {
+  grid-template-columns: 1.6fr 1.4fr 1.1fr 1fr 0.8fr;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filter-btn {
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #475569;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.filter-btn:hover {
+  background-color: #f8fafc;
+}
+
+.filter-btn.active {
+  color: #f25555;
+  background-color: #fff1f2;
+  border-color: #fecdd3;
+  font-weight: 600;
+}
+
+.review-link {
+  font-size: 13px;
+}
