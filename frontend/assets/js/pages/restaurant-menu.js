@@ -1,6 +1,38 @@
-var CURRENT_RESTAURANT = "Burger House";
+// Integration (QB-DEV-012/013/014/015): this page shows restaurant "r-1"
+// as saved by its manager (features/restaurant/restaurant-store.js).
+var MENU_RESTAURANT_ID = "r-1";
+var menuRestaurant = typeof qbFindRestaurantById === "function" ? qbFindRestaurantById(MENU_RESTAURANT_ID) : null;
+var CURRENT_RESTAURANT = menuRestaurant ? menuRestaurant.name : "Burger House";
+
+/* QB-DEV-013: header name, cuisine and operating status, plus a notice when ordering is paused. */
+function showRestaurantHeader() {
+  if (!menuRestaurant) {
+    return;
+  }
+
+  document.querySelector(".restaurant-header-name").textContent = menuRestaurant.name;
+  document.querySelector(".restaurant-header-meta").textContent = menuRestaurant.cuisine + " • 20-30 min";
+  document.title = "QuickBite | " + menuRestaurant.name + " Menu";
+
+  var badge = document.querySelector(".restaurant-header-info .status-badge");
+  badge.textContent = QB_RESTAURANT_STATUS[menuRestaurant.status];
+  badge.classList.toggle("status-badge-closed", menuRestaurant.status === "closed");
+  badge.classList.toggle("status-badge-stopping", menuRestaurant.status === "stopping");
+
+  if (menuRestaurant.status !== "accepting") {
+    var notice = document.createElement("p");
+    notice.className = "menu-notice";
+    notice.textContent = menuRestaurant.status === "closed"
+      ? menuRestaurant.name + " is closed right now and is not taking new orders."
+      : menuRestaurant.name + " has stopped taking new orders. Carts that are already reserved can still check out.";
+    var menuList = document.querySelector(".menu-list");
+    menuList.parentNode.insertBefore(notice, menuList);
+  }
+}
 
 document.addEventListener("DOMContentLoaded", function () {
+
+  showRestaurantHeader();
 
   var addButtons = document.querySelectorAll(".btn-add-cart");
 
@@ -9,6 +41,17 @@ document.addEventListener("DOMContentLoaded", function () {
       var menuItem = button.closest(".menu-item");
       var itemName = menuItem.getAttribute("data-name");
       var itemPrice = Number(menuItem.getAttribute("data-price"));
+
+      // Integration (QB-DEV-013/014/015): operating status, item availability and
+      // unreserved quantity must allow one more unit before it is reserved (FR-09, FR-12, FR-17).
+      if (menuRestaurant) {
+        menuRestaurant = qbFindRestaurantById(MENU_RESTAURANT_ID);
+        var check = qbCanReserveItem(menuRestaurant, itemName, 1);
+        if (!check.ok) {
+          alert(check.message);
+          return;
+        }
+      }
 
       var cart = JSON.parse(localStorage.getItem("quickbite_cart"));
 

@@ -20,6 +20,13 @@ function makeElement(tag, className, text) {
 }
 
 function showStatus() {
+  // Integration (QB-DEV-013): the three statuses saved on RM-06 Operating Status.
+  if (managerRestaurant) {
+    statusChip.textContent = QB_RESTAURANT_STATUS[managerRestaurant.status];
+    statusChip.className = qbStatusChipClass(managerRestaurant.status);
+    return;
+  }
+
   if (restaurantOpen) {
     statusChip.textContent = "Accepting Orders";
     statusChip.className = "chip chip-green";

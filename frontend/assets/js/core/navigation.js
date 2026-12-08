@@ -34,7 +34,8 @@ var QB_NAV_LINKS = {
     { id: "menu", text: "Menu", href: null },
     { id: "inventory", text: "Inventory", href: null },
     { id: "orders", text: "Orders", href: null },
-    { id: "operating-status", text: "Operating Status", href: null },
+    { id: "operating-status", text: "Operating Status", href: "../restaurant/manager-operating-status.html",
+      pages: ["manager-operating-status"] },
     { id: "analytics", text: "Analytics", href: "../restaurant/manager-analytics-dashboard.html",
       pages: ["manager-analytics-dashboard"] },
     { id: "account-profile", text: "Account Profile", href: "../auth/profile.html", pages: ["profile"] }

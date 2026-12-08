@@ -20,7 +20,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const checkout = {
         customerId: 1,
-        restaurantActive: true,
+        // Closed blocks normal new checkout; Stopping New Orders still honours a valid reserved cart (FR-09).
+        restaurantActive: restaurantRecord ? restaurantRecord.status !== "closed" : true,
         restaurantZones: restaurantRecord ? qbRestaurantActiveZones(restaurantRecord) : ["Dhanmondi", "Mirpur"],
         reservationExpiresAt: Date.now() + getReservationSecondsLeft(cart) * 1000,
         reservedItems: cart.items.map(function (item) {
@@ -107,7 +108,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (!checkout.restaurantActive) {
-            checkoutError.textContent = "This restaurant is currently unavailable.";
+            checkoutError.textContent = "This restaurant is closed right now, so new checkouts are not available.";
             return false;
         }
 

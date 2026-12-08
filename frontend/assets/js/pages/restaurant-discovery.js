@@ -18,6 +18,13 @@ document.addEventListener("DOMContentLoaded", function () {
       card.querySelector(".restaurant-meta").textContent = restaurant.cuisine + " • 20-30 min";
       // A restaurant may serve several zones (FR-06); data-zone holds them space-separated.
       card.setAttribute("data-zone", qbRestaurantActiveZones(restaurant).join(" ").toLowerCase());
+
+      // QB-DEV-013: operating status. Closed restaurants stay visible but cannot take carts (FR-08).
+      var badge = card.querySelector(".status-badge");
+      badge.textContent = QB_RESTAURANT_STATUS[restaurant.status];
+      badge.classList.toggle("status-badge-closed", restaurant.status === "closed");
+      badge.classList.toggle("status-badge-stopping", restaurant.status === "stopping");
+      card.classList.toggle("is-closed", restaurant.status === "closed");
     });
   }
 

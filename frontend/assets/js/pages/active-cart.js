@@ -136,6 +136,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function changeQuantity(index, amount) {
     var cart = getCart();
+
+    // Integration (QB-DEV-013/015): reserving one more unit needs the restaurant to be
+    // Accepting Orders and enough unreserved quantity (FR-09, FR-12, FR-14).
+    if (amount > 0 && typeof qbFindRestaurantByName === "function") {
+      var restaurant = qbFindRestaurantByName(cart.restaurant);
+      if (restaurant) {
+        var check = qbCanReserveItem(restaurant, cart.items[index].name, amount);
+        if (!check.ok) {
+          alert(check.message);
+          return;
+        }
+      }
+    }
+
     cart.items[index].qty += amount;
 
     if (cart.items[index].qty < 1) {
