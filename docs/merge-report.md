@@ -91,11 +91,13 @@ All page triplets follow `pages/<role>/<name>.html`, `assets/css/pages/<name>.cs
 |---|---|---|
 | AUTH-01 Login | `auth/login.html` | Raiyan (004) |
 | AUTH-02 Customer Registration | `auth/customer-registration.html` | Raiyan (004) |
+| AUTH-03 Restaurant Manager Application | `auth/restaurant-application.html` | Yusha (009) |
 | AUTH-04 Rider Application | `auth/rider-application.html` | Ehatesam (010) |
 | AUTH-05 / 06 Forgot / Reset Password | `auth/forgot-password.html`, `auth/reset-password.html` | Ehatesam (006) |
 | AUTH-07 Profile | `auth/profile.html` | Ehatesam (005) |
 | CUST-01 / 02 Discovery, Menu | `customer/restaurant-discovery.html`, `customer/restaurant-menu.html` | Raiyan (016) |
 | CUST-03 Active Cart | `customer/active-cart.html` (+ `features/cart/reservation-timer.js`) | Raiyan (018) + Fahmudul (019) |
+| CUST-04 Expired Cart — Reserve Again | `customer/expired-cart.html` | Yusha (020) |
 | CUST-05 Saved Addresses | `customer/saved-addresses.html` | Raiyan (017) |
 | CUST-06 Checkout | `customer/checkout.html` | Hamza (021) + Fahmudul (022/023) |
 | CUST-07 Payment Retry | `customer/payment-retry.html`, `customer/sandbox-payment-return.html` | Fahmudul (023/024) |
@@ -103,12 +105,18 @@ All page triplets follow `pages/<role>/<name>.html`, `assets/css/pages/<name>.cs
 | CUST-09 Tracking | `customer/current-order-tracking.html` (+ `features/orders/order-cancellation.js`) | Raiyan (026/034) + Hamza (027) |
 | CUST-10 Order History | `customer/order-history.html` | Raiyan (026) |
 | RM-01 Dashboard | `restaurant/manager-dashboard.html` | Ehatesam (007) |
+| RM-02 Restaurant Profile & Coverage | `restaurant/manager-restaurant-profile.html` | Yusha (012) |
+| RM-03 / RM-04 Menu Management, Add/Edit Item | `restaurant/manager-menu.html`, `restaurant/manager-menu-item.html` | Yusha (014) |
+| RM-05 Inventory | `restaurant/manager-inventory.html` | Yusha (015) |
+| RM-06 Operating Status | `restaurant/manager-operating-status.html` | Yusha (013) |
+| RM-07 / RM-08 Current Orders, Order Preparation | `restaurant/manager-orders.html`, `restaurant/manager-order-details.html` (+ `features/orders/order-preparation.js`) | Yusha (028) |
 | P2-RM-01 Analytics | `restaurant/manager-analytics-dashboard.html` | Hamza (OPT-002) |
 | RIDER-01 Dashboard (+ P2 stats) | `rider/rider-dashboard.html` | Ehatesam (029) + Hamza (OPT-002) |
 | RIDER-02 Assigned Delivery | `rider/rider-current-delivery.html` | Ehatesam (031) |
 | RIDER-03 Active Delivery | `rider/rider-active-delivery.html` | Ehatesam (032) |
 | RIDER-04 Report Problem | `rider/rider-report-delivery-problem.html` | Hamza (033) |
 | ADMIN-01 Dashboard | `admin/admin-dashboard.html` | Ehatesam (007) |
+| ADMIN-02 / 03 Restaurant Applications, Review | `admin/admin-restaurant-applications.html`, `admin/admin-restaurant-review.html` | Yusha (009) |
 | ADMIN-04 / 05 Rider Applications, Review | `admin/admin-rider-applications.html`, `admin/admin-rider-review.html` | Ehatesam (010) |
 | ADMIN-06 Delivery Zones | `admin/admin-delivery-zones.html` | Hamza (008) |
 | ADMIN-07 Delivery Fee | `admin/admin-delivery-fee.html` | Hamza (011) |
@@ -118,7 +126,7 @@ All page triplets follow `pages/<role>/<name>.html`, `assets/css/pages/<name>.cs
 | ADMIN-11 / 12 Refunds, Review | `admin/admin-refunds.html`, `admin/admin-refund-review.html` | Fahmudul (025) |
 | P2-ADMIN-01 Analytics | `admin/admin-analytics-dashboard.html` | Hamza (OPT-002) |
 
-Shared files: `assets/js/core/navigation.js` holds the role menus, based on Ehatesam's QB-DEV-007 pattern. Menu links for any role are changed there, not in each page.
+Shared files: `assets/js/core/navigation.js` holds the role menus, based on Ehatesam's QB-DEV-007 pattern. Menu links for any role are changed there, not in each page. `assets/js/features/restaurant/restaurant-store.js` (Yusha) holds restaurant applications, profiles, zones, menu items, stock and operating status. Customer pages read it so that manager changes appear on them.
 
 ---
 
@@ -128,13 +136,6 @@ These show greyed out in menus and on `index.html`.
 
 | Screen | Ticket | Assignee | Suggested file name |
 |---|---|---|---|
-| AUTH-03 Restaurant Manager Application, ADMIN-02/03 Restaurant Applications & Review | QB-DEV-009 | Yusha | `auth/restaurant-application.html`, `admin/admin-restaurant-applications.html`, `admin/admin-restaurant-review.html` |
-| RM-02 Restaurant Profile & Coverage | QB-DEV-012 | Yusha | `restaurant/manager-restaurant-profile.html` |
-| RM-06 Operating Status | QB-DEV-013 | Yusha | `restaurant/manager-operating-status.html` |
-| RM-03 / RM-04 Menu Management, Add/Edit Item | QB-DEV-014 | Yusha | `restaurant/manager-menu.html`, `restaurant/manager-menu-item.html` |
-| RM-05 Inventory | QB-DEV-015 | Yusha | `restaurant/manager-inventory.html` |
-| CUST-04 Expired Cart — Reserve Again | QB-DEV-020 | Yusha | `customer/expired-cart.html` |
-| RM-07 / RM-08 Current Orders, Order Preparation | QB-DEV-028 | Yusha | `restaurant/manager-orders.html`, `restaurant/manager-order-details.html` |
 | RIDER-05 Delivery History | none (in Figma only) | — | `rider/rider-delivery-history.html` |
 | P2-CUST-01 Rating & Review (optional) | QB-OPT-001 | Raiyan | `customer/rating-review.html` |
 
@@ -162,5 +163,27 @@ Not tested: any PHP/MySQL behaviour (none exists yet), and pages that only use t
 1. Each member opens their own pages from `index.html` and checks they still behave as they built them.
 2. Open the PR `integration/merge-all → dev` and review it as a team (see the commit list in §2).
 3. Close or delete the merged feature branches after the PR is merged.
-4. Yusha's Restaurant Manager tickets (§6) are the main missing MVP frontend work.
+4. Yusha's Restaurant Manager tickets were built afterwards on branch `QB-DEV-009` (see §9).
 5. Backend work (PHP modules, `api.php` routes, schema) can now be built against one stable set of pages.
+
+---
+
+## 9. Yusha's tickets (branch `QB-DEV-009`)
+
+Built from scratch after this merge, following `docs/development-conventions.md`, one commit per ticket:
+
+| Ticket | Screens | Notes |
+|---|---|---|
+| QB-DEV-009 | AUTH-03, ADMIN-02, ADMIN-03 | Pending applications are reviewed by the admin. A rejection needs a reason. Only an approved manager can log in to the manager pages. |
+| QB-DEV-012 | RM-02 | Delivery zones come from the admin's active zones. Discovery and checkout use the restaurant's saved zones. |
+| QB-DEV-013 | RM-06 | Accepting / Stopping New Orders / Closed. Menu, cart and checkout follow the rules from FR-14 and BR-06. |
+| QB-DEV-014 | RM-03, RM-04 | Fixed-price items only, with optional image (JPG/PNG/WEBP, 500 KB max). Disabled items cannot be reserved. |
+| QB-DEV-015 | RM-05 | Quantity cannot go below what is reserved in carts. Orders reduce stock; cancellations restore it. |
+| QB-DEV-020 | CUST-04 | An expired cart is kept as a draft. Reserve Again rechecks prices and stock for every item, all or nothing. |
+| QB-DEV-028 | RM-07, RM-08 | Accepted → Preparing → Ready for Pickup, only for the manager's own orders. A customer cancellation made first wins. |
+| QB-DEV-037 | — | Responsive polish on the manager and cart screens. |
+
+QB-DEV-001 (database/backend) is not part of the frontend and was not done here. Every rule above is enforced only in the browser (localStorage). The PHP API still has to check the same rules on the server.
+
+Demo restaurant manager login: `rahim@example.com` / `Burger123` (approved, owns Burger House).
+
