@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory | Restaurant Manager | QuickBite</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components/role-page.css">
+  <link rel="stylesheet" href="../../assets/css/pages/manager-inventory.css">
+</head>
+<body>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="brand">QuickBite</div>
+      <p class="role-name">Restaurant Manager</p>
+      <nav class="sidebar-nav" aria-label="Restaurant Manager navigation" data-qb-nav="manager"></nav>
+      <a class="sidebar-logout" href="../auth/login.html">Logout</a>
+    </aside>
+
+    <main class="main" id="pageMain">
+      <div class="page-heading">
+        <h1>Inventory management</h1>
+        <p>Keep the quantity of each menu item up to date.</p>
+      </div>
+
+      <div class="message-box hidden" id="messageBox" role="status"></div>
+
+      <section class="card table-card" id="inventoryTable">
+        <div class="table-head inventory-grid">
+          <span>Item</span>
+          <span>Reserved in carts</span>
+          <span>Customers see</span>
+          <span>Quantity in stock</span>
+          <span></span>
+        </div>
+        <div id="inventoryRows"></div>
+      </section>
+
+      <div class="card notice-card hidden" id="emptyInventory">
+        <h2>No menu items yet</h2>
+        <p>Add items on Menu Management first, then set their quantities here.</p>
+        <a href="manager-menu.html">Go to menu</a>
+      </div>
+
+      <div class="card info-card">
+        <h3>How quantity works</h3>
+        <p>Quantity in stock includes units held by customers' cart reservations, so it cannot be set below the reserved amount.</p>
+        <p>An item with no unreserved quantity, or a disabled item, shows as Unavailable and cannot be added to a cart.</p>
+        <p>Customers never see these numbers, only Available or Unavailable.</p>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="../../assets/js/core/navigation.js"></script>
+  <script src="../../assets/js/features/restaurant/restaurant-store.js"></script>
+  <script src="../../assets/js/pages/manager-inventory.js"></script>
+</body>
+</html>

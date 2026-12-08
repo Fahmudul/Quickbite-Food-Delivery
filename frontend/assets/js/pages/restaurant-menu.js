@@ -184,7 +184,22 @@ document.addEventListener("DOMContentLoaded", function () {
     setTimeout(function () {
       button.textContent = originalText;
       button.disabled = false;
+      refreshItemAvailability(button.closest(".menu-item"));
     }, 1000);
+  }
+
+  // Integration (QB-DEV-015): reserving the last unit makes the item Unavailable.
+  function refreshItemAvailability(menuItem) {
+    if (!menuRestaurant || !menuItem) {
+      return;
+    }
+    menuRestaurant = qbFindRestaurantById(MENU_RESTAURANT_ID);
+    var item = qbFindMenuItemByName(menuRestaurant, menuItem.getAttribute("data-name"));
+    var available = item ? qbIsItemAvailable(menuRestaurant, item) : false;
+    var badge = menuItem.querySelector(".status-badge");
+    badge.textContent = available ? "Available" : "Unavailable";
+    badge.classList.toggle("status-badge-closed", !available);
+    menuItem.querySelector(".btn-add-cart").disabled = !available;
   }
 
   function updateCartBadge() {

@@ -19,6 +19,10 @@ function cancelCustomerOrder(order) {
   order.status = "cancelled";
 
   if (!order.inventoryRestored) {
+    // Integration (QB-DEV-015): return the ordered quantities to the menu stock once.
+    if (typeof qbRestoreOrderStock === "function") {
+      qbRestoreOrderStock(order);
+    }
     order.inventoryRestored = true;
   }
 
