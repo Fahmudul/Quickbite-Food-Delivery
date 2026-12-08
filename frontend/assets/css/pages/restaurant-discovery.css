@@ -206,3 +206,9 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Integration (QB-DEV-013): restaurant set to Stopping New Orders */
+.status-badge-stopping {
+  background-color: #fef3c7;
+  color: #b45309;
+}

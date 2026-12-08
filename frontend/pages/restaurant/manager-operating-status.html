@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operating Status | Restaurant Manager | QuickBite</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components/role-page.css">
+  <link rel="stylesheet" href="../../assets/css/pages/manager-operating-status.css">
+</head>
+<body>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="brand">QuickBite</div>
+      <p class="role-name">Restaurant Manager</p>
+      <nav class="sidebar-nav" aria-label="Restaurant Manager navigation" data-qb-nav="manager"></nav>
+      <a class="sidebar-logout" href="../auth/login.html">Logout</a>
+    </aside>
+
+    <main class="main" id="pageMain">
+      <div class="page-heading">
+        <h1>Operating status</h1>
+        <p>Control whether your restaurant can receive new orders.</p>
+      </div>
+
+      <div class="two-column">
+
+        <section class="card">
+          <div class="current-row">
+            <span class="card-note">Current status</span>
+            <span class="chip chip-green" id="currentChip">Accepting Orders</span>
+          </div>
+
+          <form id="statusForm" novalidate>
+            <fieldset class="status-options">
+              <legend class="visually-hidden">Choose an operating status</legend>
+
+              <label class="status-option">
+                <input type="radio" name="status" value="accepting">
+                <span class="option-text">
+                  <strong>Accepting Orders</strong>
+                  <span>Customers can add items to their cart and check out normally.</span>
+                </span>
+              </label>
+
+              <label class="status-option">
+                <input type="radio" name="status" value="stopping">
+                <span class="option-text">
+                  <strong>Stopping New Orders</strong>
+                  <span>No new item reservations. Carts that are already reserved can still check out.</span>
+                </span>
+              </label>
+
+              <label class="status-option">
+                <input type="radio" name="status" value="closed">
+                <span class="option-text">
+                  <strong>Closed</strong>
+                  <span>Normal new checkout is blocked. Customers still see your restaurant as Closed.</span>
+                </span>
+              </label>
+            </fieldset>
+
+            <p class="error-text" id="statusError"></p>
+
+            <div class="button-row">
+              <button type="submit" class="btn-primary" id="saveBtn">Update status</button>
+            </div>
+          </form>
+
+          <div class="message-box hidden" id="messageBox" role="status"></div>
+        </section>
+
+        <aside class="card side-card">
+          <h3>What changes</h3>
+          <p>Orders that were already accepted continue through preparation and delivery whatever status you choose.</p>
+          <p>Status changes take effect immediately. QuickBite does not use scheduled opening hours.</p>
+          <p>To accept orders, your restaurant must serve at least one active delivery zone.</p>
+        </aside>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script src="../../assets/js/core/navigation.js"></script>
+  <script src="../../assets/js/features/restaurant/restaurant-store.js"></script>
+  <script src="../../assets/js/pages/manager-operating-status.js"></script>
+</body>
+</html>

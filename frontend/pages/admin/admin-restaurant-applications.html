@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant Applications | Administrator | QuickBite</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components/role-page.css">
+  <link rel="stylesheet" href="../../assets/css/pages/admin-restaurant-applications.css">
+</head>
+<body>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="brand">QuickBite</div>
+      <p class="role-name">Administrator</p>
+      <nav class="sidebar-nav" aria-label="Administrator navigation" data-qb-nav="admin"></nav>
+      <a class="sidebar-logout" href="../auth/login.html">Logout</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-heading">
+        <h1>Restaurant applications</h1>
+        <p>Review restaurant-manager applications waiting for approval.</p>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="Filter applications by status">
+        <button type="button" class="filter-btn active" data-filter="Pending">Pending</button>
+        <button type="button" class="filter-btn" data-filter="Approved">Approved</button>
+        <button type="button" class="filter-btn" data-filter="Rejected">Rejected</button>
+        <button type="button" class="filter-btn" data-filter="All">All</button>
+      </div>
+
+      <section class="card table-card" id="applicationList">
+        <div class="table-head applications-grid">
+          <span>Restaurant</span>
+          <span>Manager</span>
+          <span>Submitted</span>
+          <span>Status</span>
+          <span></span>
+        </div>
+        <div id="applicationRows"></div>
+      </section>
+
+      <p class="empty-message hidden" id="emptyMessage">There are no applications in this list.</p>
+    </main>
+
+  </div>
+
+  <script src="../../assets/js/core/navigation.js"></script>
+  <script src="../../assets/js/features/restaurant/restaurant-store.js"></script>
+  <script src="../../assets/js/pages/admin-restaurant-applications.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+/* RM-02 Restaurant Profile & Coverage (QB-DEV-012). Shared rules: components/role-page.css */
+
+.card > h2 {
+  margin-bottom: 4px;
+}
+
+.zones-title {
+  margin-top: 28px;
+}
+
+.zone-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.zone-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.zone-option:hover {
+  background-color: #f8fafc;
+}
+
+.zone-option input {
+  width: 16px;
+  height: 16px;
+  accent-color: #f25555;
+}
+
+.zone-option.is-checked {
+  border-color: #fecdd3;
+  background-color: #fff1f2;
+}
+
+.zone-option.is-inactive {
+  color: #94a3b8;
+  cursor: not-allowed;
+  background-color: #f8fafc;
+}
+
+.zone-option small {
+  margin-left: auto;
+  font-size: 11px;
+}
+
+.zone-list.field-error .zone-option {
+  border-color: #e11d48;
+}

@@ -54,8 +54,18 @@ function qbCreateOrder(cart, paymentLabel, address) {
     payment: paymentLabel,
     total: qbCartSubtotal(cart) + QB_DELIVERY_FEE,
     address: address,
-    status: "accepted"
+    status: "accepted",
+    // Integration (QB-DEV-015/028): item snapshot with locked prices (BR-15), shown to the
+    // restaurant on RM-08 and used to restore stock on cancellation (FR-25).
+    lines: cart.items.map(function (item) {
+      return { name: item.name, qty: item.qty, price: item.price };
+    })
   };
+
+  // Integration (QB-DEV-015): the reservation becomes a sale, so the stock goes down.
+  if (typeof qbCommitOrderStock === "function") {
+    qbCommitOrderStock(cart.restaurant, newOrder.lines);
+  }
 
   var orders = qbGetOrders();
   orders.unshift(newOrder);

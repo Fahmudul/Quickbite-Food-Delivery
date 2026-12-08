@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add or Edit Menu Item | Restaurant Manager | QuickBite</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components/role-page.css">
+  <link rel="stylesheet" href="../../assets/css/pages/manager-menu-item.css">
+</head>
+<body>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="brand">QuickBite</div>
+      <p class="role-name">Restaurant Manager</p>
+      <nav class="sidebar-nav" aria-label="Restaurant Manager navigation" data-qb-nav="manager"></nav>
+      <a class="sidebar-logout" href="../auth/login.html">Logout</a>
+    </aside>
+
+    <main class="main" id="pageMain">
+      <div class="page-heading">
+        <h1 id="pageTitle">Add menu item</h1>
+        <p id="pageSubtitle">Fixed-price items only. Variants and paid add-ons are not supported.</p>
+      </div>
+
+      <form class="two-column" id="itemForm" novalidate>
+
+        <section class="card">
+          <div class="field" id="nameField">
+            <label for="itemName">Item name</label>
+            <input type="text" id="itemName" maxlength="60" placeholder="e.g. Classic Burger">
+          </div>
+          <p class="error-text" id="nameError"></p>
+
+          <div class="field-grid">
+            <div>
+              <div class="field" id="categoryField">
+                <label for="category">Category</label>
+                <select id="category">
+                  <option value="">Select a category</option>
+                </select>
+              </div>
+              <p class="error-text" id="categoryError"></p>
+            </div>
+            <div>
+              <div class="field" id="priceField">
+                <label for="price">Price (&#2547;)</label>
+                <input type="number" id="price" min="1" max="10000" step="1" inputmode="numeric" placeholder="e.g. 220">
+              </div>
+              <p class="error-text" id="priceError"></p>
+            </div>
+          </div>
+
+          <div class="field" id="descriptionField">
+            <label for="description">Description</label>
+            <textarea id="description" rows="3" maxlength="200" placeholder="Short description customers will see"></textarea>
+          </div>
+          <p class="error-text" id="descriptionError"></p>
+
+          <div class="field image-field" id="imageField">
+            <label for="image">Image (optional)</label>
+            <div class="image-row">
+              <span class="image-preview" id="imagePreview">No image</span>
+              <div class="image-controls">
+                <input type="file" id="image" accept="image/jpeg,image/png,image/webp">
+                <button type="button" class="btn-secondary btn-small hidden" id="removeImageBtn">Remove image</button>
+                <span class="card-note">JPG, PNG or WEBP, up to 500 KB.</span>
+              </div>
+            </div>
+          </div>
+          <p class="error-text" id="imageError"></p>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="enabled" checked>
+            <span>
+              <strong>Enabled</strong>
+              <span class="card-note">Disabled items show as Unavailable and cannot receive new reservations.</span>
+            </span>
+          </label>
+
+          <div class="button-row">
+            <button type="submit" class="btn-primary" id="saveBtn">Save item</button>
+            <a href="manager-menu.html" class="btn-secondary">Cancel</a>
+          </div>
+
+          <div class="message-box hidden" id="messageBox" role="status"></div>
+        </section>
+
+        <aside class="card side-card">
+          <h3>Good to know</h3>
+          <p>Customers see only Available or Unavailable, never your stock numbers.</p>
+          <p>New items start with quantity 0. Set the quantity on <a href="manager-inventory.html">Inventory</a> before customers can order them.</p>
+          <p>Price changes apply to new reservations. Carts that already reserved an item keep the price they reserved.</p>
+        </aside>
+
+      </form>
+
+      <div class="card notice-card hidden" id="notFound">
+        <h2>Menu item not found</h2>
+        <p>This item does not exist in your restaurant's menu.</p>
+        <a href="manager-menu.html">Back to menu</a>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="../../assets/js/core/navigation.js"></script>
+  <script src="../../assets/js/features/restaurant/restaurant-store.js"></script>
+  <script src="../../assets/js/pages/manager-menu-item.js"></script>
+</body>
+</html>

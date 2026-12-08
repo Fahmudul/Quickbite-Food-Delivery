@@ -152,8 +152,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     retryNotice.classList.add("hidden");
 
+    // Integration (QB-DEV-028): Accepted -> Preparing -> Ready is now set by the restaurant
+    // on RM-07/RM-08, so polling just reads it. Only the rider steps after Ready are still
+    // simulated until the rider pages share this order data.
     var currentIndex = STATUS_STEPS.indexOf(order.status);
-    if (order.status !== "cancelled" && currentIndex > -1 && currentIndex < STATUS_STEPS.length - 1) {
+    var restaurantControlsStep = order.status === "accepted" || order.status === "preparing";
+    if (!restaurantControlsStep && order.status !== "cancelled" && currentIndex > -1 && currentIndex < STATUS_STEPS.length - 1) {
       order.status = STATUS_STEPS[currentIndex + 1];
       saveOrders(orders);
     }

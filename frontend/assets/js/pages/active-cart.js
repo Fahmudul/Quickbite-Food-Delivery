@@ -136,6 +136,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function changeQuantity(index, amount) {
     var cart = getCart();
+
+    // Integration (QB-DEV-013/015): reserving one more unit needs the restaurant to be
+    // Accepting Orders and enough unreserved quantity (FR-09, FR-12, FR-14).
+    if (amount > 0 && typeof qbFindRestaurantByName === "function") {
+      var restaurant = qbFindRestaurantByName(cart.restaurant);
+      if (restaurant) {
+        var check = qbCanReserveItem(restaurant, cart.items[index].name, amount);
+        if (!check.ok) {
+          alert(check.message);
+          return;
+        }
+      }
+    }
+
     cart.items[index].qty += amount;
 
     if (cart.items[index].qty < 1) {
@@ -207,7 +221,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (reservationExpired) {
-      alert("Your cart reservation has expired. Please reserve the items again before checkout.");
+      // Integration (QB-DEV-020): send the customer to CUST-04 Reserve Again.
+      window.location.href = "expired-cart.html";
       return;
     }
 
@@ -220,6 +235,8 @@ document.addEventListener("DOMContentLoaded", function () {
   startReservationCountdown(document.getElementById("reservationCountdown"), function () {
     reservationExpired = true;
     checkoutBtn.disabled = true;
+    // Integration (QB-DEV-020): the draft is kept; CUST-04 lets the customer reserve it again.
+    document.getElementById("reserveAgainLink").classList.remove("hidden");
   });
 
   renderCart();

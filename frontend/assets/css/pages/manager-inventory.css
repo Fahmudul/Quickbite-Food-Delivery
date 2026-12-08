@@ -1,0 +1,67 @@
+/* RM-05 Inventory Management (QB-DEV-015). Shared rules: components/role-page.css */
+
+.inventory-grid {
+  grid-template-columns: 2fr 1.1fr 1.1fr 1.3fr 0.8fr;
+}
+
+#messageBox {
+  margin: 0 0 16px;
+}
+
+.item-name small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.qty-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qty-input {
+  width: 110px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.qty-input:focus {
+  outline: none;
+  border-color: #f25555;
+}
+
+.qty-input.field-error {
+  border-color: #e11d48;
+}
+
+.qty-field .error-text {
+  margin-top: 0;
+}
+
+.info-card {
+  margin-top: 20px;
+}
+
+.info-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.info-card p {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+
+@media (max-width: 800px) {
+  .item-name {
+    grid-column: 1 / -1;
+  }
+}

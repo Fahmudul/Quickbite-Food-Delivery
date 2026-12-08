@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant Application Review | Administrator | QuickBite</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components/role-page.css">
+  <link rel="stylesheet" href="../../assets/css/pages/admin-restaurant-review.css">
+</head>
+<body>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="brand">QuickBite</div>
+      <p class="role-name">Administrator</p>
+      <nav class="sidebar-nav" aria-label="Administrator navigation" data-qb-nav="admin"></nav>
+      <a class="sidebar-logout" href="../auth/login.html">Logout</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-heading">
+        <h1>Restaurant application review</h1>
+        <p>Approve or reject a pending restaurant application.</p>
+      </div>
+
+      <div class="two-column" id="reviewLayout">
+
+        <section class="card review-card">
+          <div class="review-title-row">
+            <h2 id="restaurantName"></h2>
+            <span class="chip chip-yellow" id="statusChip">Pending</span>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Manager name</span>
+            <p class="field-value" id="managerName"></p>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <span class="field-label">Email</span>
+              <p class="field-value" id="managerEmail"></p>
+            </div>
+            <div class="field">
+              <span class="field-label">Phone</span>
+              <p class="field-value" id="managerPhone"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Restaurant address</span>
+            <p class="field-value" id="restaurantAddress"></p>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Submitted</span>
+            <p class="field-value" id="submittedDate"></p>
+          </div>
+
+          <div class="field" id="reasonField">
+            <label for="rejectionReason">Rejection reason</label>
+            <textarea id="rejectionReason" rows="2" maxlength="300" placeholder="Required when rejecting an application"></textarea>
+          </div>
+          <p class="error-text" id="reasonError"></p>
+
+          <div class="button-row">
+            <button type="button" class="btn-primary" id="approveBtn">Approve</button>
+            <button type="button" class="btn-secondary" id="rejectBtn">Reject</button>
+          </div>
+
+          <div class="message-box hidden" id="messageBox" role="status"></div>
+          <a href="admin-restaurant-applications.html" class="back-link">Back to restaurant applications</a>
+        </section>
+
+        <aside class="card side-card">
+          <h3>Approval result</h3>
+          <p>Approved restaurants may operate after completing the required restaurant setup.</p>
+          <p>Rejected restaurants cannot accept orders.</p>
+          <p>The applicant receives an approval/rejection email.</p>
+        </aside>
+
+      </div>
+
+      <div class="card notice-card hidden" id="notFound">
+        <h2>Application not found</h2>
+        <p>This restaurant application could not be found.</p>
+        <a href="admin-restaurant-applications.html">Back to restaurant applications</a>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="../../assets/js/core/navigation.js"></script>
+  <script src="../../assets/js/features/restaurant/restaurant-store.js"></script>
+  <script src="../../assets/js/pages/admin-restaurant-review.js"></script>
+</body>
+</html>

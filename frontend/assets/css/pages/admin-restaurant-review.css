@@ -1,0 +1,18 @@
+/* ADMIN-03 Restaurant Application Review (QB-DEV-009). Shared rules: components/role-page.css */
+
+.review-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.review-title-row h2 {
+  font-size: 20px;
+}
+
+.field textarea {
+  resize: none;
+}

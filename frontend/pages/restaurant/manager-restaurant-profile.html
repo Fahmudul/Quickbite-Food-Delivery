@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant Profile | Restaurant Manager | QuickBite</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components/role-page.css">
+  <link rel="stylesheet" href="../../assets/css/pages/manager-restaurant-profile.css">
+</head>
+<body>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="brand">QuickBite</div>
+      <p class="role-name">Restaurant Manager</p>
+      <nav class="sidebar-nav" aria-label="Restaurant Manager navigation" data-qb-nav="manager"></nav>
+      <a class="sidebar-logout" href="../auth/login.html">Logout</a>
+    </aside>
+
+    <main class="main" id="pageMain">
+      <div class="page-heading">
+        <h1>Restaurant profile &amp; coverage</h1>
+        <p>Edit your restaurant details and choose the delivery zones you serve.</p>
+      </div>
+
+      <form class="two-column" id="profileForm" novalidate>
+
+        <section class="card">
+          <h2>Restaurant details</h2>
+
+          <div class="field" id="nameField">
+            <label for="restaurantName">Restaurant name</label>
+            <input type="text" id="restaurantName" maxlength="60">
+          </div>
+          <p class="error-text" id="nameError"></p>
+
+          <div class="field-grid">
+            <div>
+              <div class="field" id="cuisineField">
+                <label for="cuisine">Cuisine</label>
+                <input type="text" id="cuisine" maxlength="40" placeholder="e.g. Burgers">
+              </div>
+              <p class="error-text" id="cuisineError"></p>
+            </div>
+            <div>
+              <div class="field" id="phoneField">
+                <label for="phone">Phone</label>
+                <input type="text" id="phone" placeholder="01XXXXXXXXX">
+              </div>
+              <p class="error-text" id="phoneError"></p>
+            </div>
+          </div>
+
+          <div class="field" id="addressField">
+            <label for="address">Restaurant address</label>
+            <textarea id="address" rows="2" maxlength="150"></textarea>
+          </div>
+          <p class="error-text" id="addressError"></p>
+
+          <div class="field" id="descriptionField">
+            <label for="description">Short description (optional)</label>
+            <textarea id="description" rows="2" maxlength="200" placeholder="What customers should know about your food"></textarea>
+          </div>
+          <p class="error-text" id="descriptionError"></p>
+
+          <h2 class="zones-title">Delivery zones</h2>
+          <p class="card-note">Choose from the zones the administrator has made active. You can choose more than one.</p>
+
+          <div class="zone-list" id="zoneList" role="group" aria-label="Delivery zones"></div>
+          <p class="error-text" id="zonesError"></p>
+
+          <div class="button-row">
+            <button type="submit" class="btn-primary" id="saveBtn">Save profile</button>
+            <a href="manager-dashboard.html" class="btn-secondary">Cancel</a>
+          </div>
+
+          <div class="message-box hidden" id="messageBox" role="status"></div>
+        </section>
+
+        <aside class="card side-card">
+          <h3>Coverage rules</h3>
+          <p>Customers only see your restaurant in the zones you choose.</p>
+          <p>Your restaurant needs at least one active zone to accept new orders.</p>
+          <p>Inactive zones cannot be chosen. Ask an administrator to activate a zone first.</p>
+          <p>Orders already placed keep their delivery address even if your coverage changes later.</p>
+        </aside>
+
+      </form>
+    </main>
+
+  </div>
+
+  <script src="../../assets/js/core/navigation.js"></script>
+  <script src="../../assets/js/features/restaurant/restaurant-store.js"></script>
+  <script src="../../assets/js/pages/manager-restaurant-profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+/*
+ * Shared styles for Restaurant Manager and Administrator pages.
+ *
+ * Same look as the existing role dashboards (manager-dashboard.css,
+ * admin-dashboard.css, admin-rider-review.css), collected in one file so the
+ * new pages do not each repeat the sidebar, card, chip, form and table rules.
+ * Page-specific rules stay in assets/css/pages/<page>.css.
+ */
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #0f172a;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---------- layout and sidebar ---------- */
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  border-right: 1px solid #eef1f5;
+  padding: 36px 20px 24px;
+}
+
+.brand {
+  font-size: 20px;
+  font-weight: 600;
+  color: #f25555;
+  padding-left: 4px;
+}
+
+.role-name {
+  font-size: 12px;
+  color: #64748b;
+  margin: 8px 0 24px 4px;
+}
+
+.sidebar-nav a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #0f172a;
+  text-decoration: none;
+}
+
+.sidebar-nav a:hover {
+  background-color: #f8fafc;
+}
+
+.sidebar-nav a.active {
+  background-color: #fff1f2;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 48px;
+}
+
+.page-heading h1 {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.page-heading p {
+  font-size: 14px;
+  color: #64748b;
+  margin-top: 6px;
+  margin-bottom: 24px;
+}
+
+.heading-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 28px 0 14px;
+}
+
+/* ---------- cards and chips ---------- */
+
+.card {
+  background-color: #ffffff;
+  border: 1px solid #eef1f5;
+  border-radius: 16px;
+  padding: 22px 24px;
+}
+
+.card h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.card-note {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+
+.two-column {
+  display: grid;
+  grid-template-columns: 1.9fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.side-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.side-card p {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+
+.chip {
+  display: inline-block;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.chip-green {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.chip-red {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.chip-yellow {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.chip-grey {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.notice-card h2 {
+  margin-bottom: 8px;
+}
+
+.notice-card p {
+  font-size: 14px;
+  color: #64748b;
+  margin-bottom: 12px;
+}
+
+/* ---------- buttons ---------- */
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  display: inline-block;
+  padding: 11px 22px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+}
+
+.btn-primary {
+  color: #ffffff;
+  background-color: #f25555;
+  border: 1px solid #f25555;
+}
+
+.btn-primary:hover {
+  background-color: #e04444;
+  text-decoration: none;
+}
+
+.btn-secondary {
+  color: #0f172a;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.btn-secondary:hover {
+  background-color: #f8fafc;
+  text-decoration: none;
+}
+
+.btn-small {
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+/* ---------- form fields (same inset style as the auth and review pages) ---------- */
+
+.field {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  background-color: #ffffff;
+}
+
+.field:focus-within {
+  border-color: #f25555;
+}
+
+.field label,
+.field .field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: #475569;
+  background: transparent;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:disabled,
+.field textarea:disabled {
+  cursor: not-allowed;
+}
+
+.field-value {
+  font-size: 14px;
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.field-error {
+  border-color: #e11d48;
+}
+
+.error-text {
+  font-size: 12px;
+  color: #e11d48;
+  margin-top: 5px;
+}
+
+.error-text:empty {
+  display: none;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+/* ---------- messages ---------- */
+
+.message-box {
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-top: 16px;
+}
+
+.message-success {
+  background-color: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+}
+
+.message-error {
+  background-color: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #b91c1c;
+}
+
+.message-info {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+}
+
+.back-link {
+  display: inline-block;
+  font-size: 13px;
+  margin-top: 14px;
+}
+
+.empty-message {
+  font-size: 14px;
+  color: #64748b;
+  padding: 24px 0;
+}
+
+/* ---------- list tables (div grid rows, like ADMIN-04) ---------- */
+
+.table-card {
+  padding: 0 24px;
+}
+
+.table-head,
+.table-row {
+  display: grid;
+  align-items: center;
+  gap: 16px;
+}
+
+.table-head {
+  min-height: 48px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.table-row {
+  min-height: 72px;
+  font-size: 13px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.table-row:last-child {
+  border-bottom: none;
+}
+
+.cell-strong {
+  font-weight: 500;
+}
+
+.cell-muted {
+  color: #475569;
+}
+
+.cell-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- small screens (SRS NFR-05) ---------- */
+
+@media (max-width: 1000px) {
+  .two-column {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    flex: none;
+    min-height: 0;
+    border-right: none;
+    border-bottom: 1px solid #eef1f5;
+    padding: 20px;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .main {
+    padding: 24px 16px;
+  }
+
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .table-head {
+    display: none;
+  }
+
+  .table-row {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px 16px;
+    padding: 14px 0;
+  }
+}
+
+/* Order status chip for Preparing (QB-DEV-028) */
+.chip-blue {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}

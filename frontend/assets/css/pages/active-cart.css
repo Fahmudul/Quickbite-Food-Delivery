@@ -325,6 +325,13 @@ body {
   background-color: #e23e3e;
 }
 
+/* QB-DEV-037: an expired reservation disables checkout, so show it as unavailable. */
+.btn-login:disabled {
+  background-color: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
 @media (max-width: 800px) {
   .cart-layout {
     grid-template-columns: 1fr;
@@ -360,4 +367,21 @@ body {
   .conflict-actions {
     flex-direction: column;
   }
+}
+
+/* Integration (QB-DEV-020): link to CUST-04 when the reservation has expired */
+.reserve-again-link {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* QB-DEV-037: let the reservation bar wrap on phones instead of squeezing its text. */
+.inventory-notice {
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.inventory-timer,
+.reserve-again-link {
+  white-space: nowrap;
 }

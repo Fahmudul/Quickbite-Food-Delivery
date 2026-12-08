@@ -1,0 +1,70 @@
+/* RM-07 Current Orders (QB-DEV-028). Shared rules: components/role-page.css */
+
+.count-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.count-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.count-label {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.count-value {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.count-card .card-note {
+  margin-top: 0;
+}
+
+.orders-grid {
+  grid-template-columns: 1.6fr 1.6fr 1fr 1fr 1.4fr;
+}
+
+.order-id {
+  display: block;
+  font-weight: 600;
+}
+
+.order-total {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+}
+
+#messageBox {
+  margin: 0 0 16px;
+}
+
+.refresh-note {
+  margin-top: 14px;
+}
+
+/* QB-DEV-037: keep the three counts in one compact row on phones. */
+@media (max-width: 800px) {
+  .count-grid {
+    gap: 8px;
+  }
+
+  .count-card {
+    padding: 12px;
+  }
+
+  .count-value {
+    font-size: 22px;
+  }
+
+  .count-card .card-note {
+    display: none;
+  }
+}

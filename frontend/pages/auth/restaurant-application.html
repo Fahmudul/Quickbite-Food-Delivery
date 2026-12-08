@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Your Restaurant | QuickBite</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/pages/restaurant-application.css">
+</head>
+<body>
+
+  <div class="page">
+
+    <aside class="brand-panel">
+      <div class="brand-name">QuickBite</div>
+      <h2 class="brand-title">Food ordering and delivery management made simple.</h2>
+      <p class="brand-text">One platform for customers, restaurants, riders and administrators.</p>
+    </aside>
+
+    <main class="form-area">
+      <div class="form-card">
+
+        <div id="formView">
+          <h1>Register your restaurant</h1>
+          <p class="subtitle">Submit the basic information required for administrator approval.</p>
+
+          <p class="form-error" id="formError" role="alert"></p>
+
+          <form id="applicationForm" novalidate>
+
+            <div class="field" id="managerNameField">
+              <label for="managerName">Manager name</label>
+              <input type="text" id="managerName" placeholder="Enter manager name" autocomplete="name">
+            </div>
+            <p class="error-text" id="managerNameError"></p>
+
+            <div class="field" id="emailField">
+              <label for="email">Email</label>
+              <input type="email" id="email" placeholder="manager@example.com" autocomplete="email">
+            </div>
+            <p class="error-text" id="emailError"></p>
+
+            <div class="field" id="phoneField">
+              <label for="phone">Phone</label>
+              <input type="text" id="phone" placeholder="01XXXXXXXXX" autocomplete="tel">
+            </div>
+            <p class="error-text" id="phoneError"></p>
+
+            <div class="field" id="restaurantNameField">
+              <label for="restaurantName">Restaurant name</label>
+              <input type="text" id="restaurantName" placeholder="Enter restaurant name">
+            </div>
+            <p class="error-text" id="restaurantNameError"></p>
+
+            <div class="field" id="addressField">
+              <label for="address">Restaurant address</label>
+              <textarea id="address" rows="2" placeholder="House, road and area"></textarea>
+            </div>
+            <p class="error-text" id="addressError"></p>
+
+            <div class="field" id="passwordField">
+              <label for="password">Password</label>
+              <input type="password" id="password" placeholder="Create a password" autocomplete="new-password">
+            </div>
+            <p class="error-text" id="passwordError"></p>
+
+            <button type="submit" class="btn-primary">Submit application</button>
+          </form>
+
+          <a href="login.html" class="text-link">Already applied? Log in</a>
+        </div>
+
+        <div id="successView" class="hidden">
+          <h1>Application submitted</h1>
+          <p class="subtitle" id="successText">Your restaurant application is Pending. An administrator will review it, and you will receive an email with the decision.</p>
+          <a href="login.html" class="btn-primary">Back to login</a>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script src="../../assets/js/features/restaurant/restaurant-store.js"></script>
+  <script src="../../assets/js/pages/restaurant-application.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu Management | Restaurant Manager | QuickBite</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components/role-page.css">
+  <link rel="stylesheet" href="../../assets/css/pages/manager-menu.css">
+</head>
+<body>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="brand">QuickBite</div>
+      <p class="role-name">Restaurant Manager</p>
+      <nav class="sidebar-nav" aria-label="Restaurant Manager navigation" data-qb-nav="manager"></nav>
+      <a class="sidebar-logout" href="../auth/login.html">Logout</a>
+    </aside>
+
+    <main class="main" id="pageMain">
+      <div class="heading-row">
+        <div class="page-heading">
+          <h1>Menu management</h1>
+          <p>Add, edit, enable or disable your fixed-price menu items.</p>
+        </div>
+        <a class="btn-primary" href="manager-menu-item.html">Add menu item</a>
+      </div>
+
+      <div class="message-box hidden" id="messageBox" role="status"></div>
+
+      <section class="card table-card" id="menuTable">
+        <div class="table-head menu-grid">
+          <span>Item</span>
+          <span>Category</span>
+          <span>Price</span>
+          <span>Status</span>
+          <span>Actions</span>
+        </div>
+        <div id="menuRows"></div>
+      </section>
+
+      <div class="card notice-card hidden" id="emptyMenu">
+        <h2>No menu items yet</h2>
+        <p>Add your first item so customers can order from your restaurant.</p>
+        <a href="manager-menu-item.html">Add menu item</a>
+      </div>
+
+      <p class="card-note menu-footnote">Disabled items cannot receive new reservations. Carts that already reserved them stay valid until they expire or check out. Quantities are managed on <a href="manager-inventory.html">Inventory</a>.</p>
+    </main>
+
+  </div>
+
+  <script src="../../assets/js/core/navigation.js"></script>
+  <script src="../../assets/js/features/restaurant/restaurant-store.js"></script>
+  <script src="../../assets/js/pages/manager-menu.js"></script>
+</body>
+</html>

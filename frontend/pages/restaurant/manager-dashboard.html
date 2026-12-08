@@ -21,7 +21,7 @@
 
     <main class="main">
       <div class="page-heading">
-        <h1>Burger House</h1>
+        <h1 id="restaurantTitle">Burger House</h1>
         <p>Manage the restaurant's required QuickBite operations.</p>
       </div>
 
@@ -30,7 +30,7 @@
           <p class="status-label">Current restaurant status</p>
           <span class="chip chip-green" id="statusChip">Accepting Orders</span>
         </div>
-        <span class="btn-secondary is-disabled" aria-disabled="true" title="Operating Status screen (RM-06) is not built yet">Manage status</span>
+        <a class="btn-secondary" href="manager-operating-status.html">Manage status</a>
       </section>
 
       <h2 class="section-title">Quick actions</h2>
@@ -46,6 +46,7 @@
 
   <script src="../../assets/js/core/navigation.js"></script>
 
+  <script src="../../assets/js/features/restaurant/restaurant-store.js"></script>
   <script src="../../assets/js/pages/manager-dashboard.js"></script>
 </body>
 </html>
