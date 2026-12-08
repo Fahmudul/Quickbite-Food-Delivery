@@ -240,6 +240,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("pageTitle").textContent = "Your cart is reserved again";
     reserveBtn.disabled = true;
     goToCartLink.classList.remove("hidden");
+    document.getElementById("summaryNote").classList.add("hidden");
     draftItems.querySelectorAll(".remove-link").forEach(function (link) {
       link.classList.add("hidden");
     });
