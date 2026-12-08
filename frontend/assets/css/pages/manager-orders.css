@@ -50,8 +50,21 @@
   margin-top: 14px;
 }
 
+/* QB-DEV-037: keep the three counts in one compact row on phones. */
 @media (max-width: 800px) {
   .count-grid {
-    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .count-card {
+    padding: 12px;
+  }
+
+  .count-value {
+    font-size: 22px;
+  }
+
+  .count-card .card-note {
+    display: none;
   }
 }

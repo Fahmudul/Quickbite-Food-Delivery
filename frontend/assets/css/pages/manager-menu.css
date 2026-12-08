@@ -4,6 +4,14 @@
   margin-top: 4px;
 }
 
+/* QB-DEV-037: when the button wraps under the heading, keep it off the table card. */
+@media (max-width: 800px) {
+  .heading-row .btn-primary {
+    margin-top: 0;
+    margin-bottom: 20px;
+  }
+}
+
 .menu-grid {
   grid-template-columns: 2.4fr 1fr 0.8fr 0.9fr 1.4fr;
 }

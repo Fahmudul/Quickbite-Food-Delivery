@@ -43,7 +43,7 @@ function buildRow(item) {
   row.appendChild(nameCell);
 
   var reserved = qbReservedQuantity(restaurant, item.name);
-  row.appendChild(qbMakeElement("span", "cell-muted", reserved > 0 ? reserved + " reserved" : "None"));
+  row.appendChild(qbMakeElement("span", "cell-muted", reserved + " reserved"));
 
   var status = customerStatus(item);
   var statusCell = document.createElement("span");
