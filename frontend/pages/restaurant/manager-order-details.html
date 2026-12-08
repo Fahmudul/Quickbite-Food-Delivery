@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Details | Restaurant Manager | QuickBite</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components/role-page.css">
+  <link rel="stylesheet" href="../../assets/css/pages/manager-order-details.css">
+</head>
+<body>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="brand">QuickBite</div>
+      <p class="role-name">Restaurant Manager</p>
+      <nav class="sidebar-nav" aria-label="Restaurant Manager navigation" data-qb-nav="manager"></nav>
+      <a class="sidebar-logout" href="../auth/login.html">Logout</a>
+    </aside>
+
+    <main class="main" id="pageMain">
+      <div class="page-heading">
+        <h1 id="orderTitle">Order details</h1>
+        <p>Prepare the order and mark it ready for the rider.</p>
+      </div>
+
+      <div class="two-column" id="detailLayout">
+
+        <section class="card">
+          <div class="detail-title-row">
+            <h2>Preparation</h2>
+            <span class="chip chip-yellow" id="statusChip">Accepted</span>
+          </div>
+
+          <ol class="prep-steps" id="prepSteps">
+            <li data-step="accepted"><span class="step-dot"></span><span><strong>Accepted</strong><small>Accepted automatically at checkout</small></span></li>
+            <li data-step="preparing"><span class="step-dot"></span><span><strong>Preparing</strong><small>Customer can no longer cancel</small></span></li>
+            <li data-step="ready"><span class="step-dot"></span><span><strong>Ready for Pickup</strong><small>The assigned rider can pick it up</small></span></li>
+          </ol>
+
+          <h3 class="items-title">Items</h3>
+          <div class="item-lines" id="itemLines"></div>
+
+          <div class="totals">
+            <div><span>Payment</span><span id="paymentMethod"></span></div>
+            <div class="total-row"><span>Order total</span><span id="orderTotal"></span></div>
+          </div>
+
+          <div class="button-row">
+            <button type="button" class="btn-primary" id="advanceBtn">Start preparing</button>
+            <a href="manager-orders.html" class="btn-secondary">Back to current orders</a>
+          </div>
+          <p class="card-note" id="stepNote"></p>
+
+          <div class="message-box hidden" id="messageBox" role="status"></div>
+        </section>
+
+        <aside class="card side-card">
+          <h3>Delivery</h3>
+          <p id="deliveryAddress"></p>
+          <p>Rider assignment is handled by the administrator and can happen before or after the food is ready.</p>
+          <p>There is no Accept/Reject step for the restaurant: valid orders are accepted automatically.</p>
+        </aside>
+
+      </div>
+
+      <div class="card notice-card hidden" id="notFound">
+        <h2>Order not found</h2>
+        <p>This order does not exist or does not belong to your restaurant.</p>
+        <a href="manager-orders.html">Back to current orders</a>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="../../assets/js/core/navigation.js"></script>
+  <script src="../../assets/js/features/restaurant/restaurant-store.js"></script>
+  <script src="../../assets/js/features/orders/order-preparation.js"></script>
+  <script src="../../assets/js/pages/manager-order-details.js"></script>
+</body>
+</html>

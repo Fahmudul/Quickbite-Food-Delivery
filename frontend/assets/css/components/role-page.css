@@ -428,3 +428,9 @@ button:disabled {
     padding: 14px 0;
   }
 }
+
+/* Order status chip for Preparing (QB-DEV-028) */
+.chip-blue {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}

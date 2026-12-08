@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Current Orders | Restaurant Manager | QuickBite</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components/role-page.css">
+  <link rel="stylesheet" href="../../assets/css/pages/manager-orders.css">
+</head>
+<body>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="brand">QuickBite</div>
+      <p class="role-name">Restaurant Manager</p>
+      <nav class="sidebar-nav" aria-label="Restaurant Manager navigation" data-qb-nav="manager"></nav>
+      <a class="sidebar-logout" href="../auth/login.html">Logout</a>
+    </aside>
+
+    <main class="main" id="pageMain">
+      <div class="page-heading">
+        <h1>Current orders</h1>
+        <p>Orders are accepted automatically. Prepare them and mark them ready for pickup.</p>
+      </div>
+
+      <div class="count-grid" id="countGrid">
+        <div class="card count-card">
+          <span class="count-label">Accepted</span>
+          <strong class="count-value" id="countAccepted">0</strong>
+          <span class="card-note">Waiting to start</span>
+        </div>
+        <div class="card count-card">
+          <span class="count-label">Preparing</span>
+          <strong class="count-value" id="countPreparing">0</strong>
+          <span class="card-note">In the kitchen</span>
+        </div>
+        <div class="card count-card">
+          <span class="count-label">Ready for Pickup</span>
+          <strong class="count-value" id="countReady">0</strong>
+          <span class="card-note">Waiting for the rider</span>
+        </div>
+      </div>
+
+      <div class="message-box hidden" id="messageBox" role="status"></div>
+
+      <section class="card table-card" id="ordersTable">
+        <div class="table-head orders-grid">
+          <span>Order</span>
+          <span>Items</span>
+          <span>Payment</span>
+          <span>Status</span>
+          <span>Next step</span>
+        </div>
+        <div id="orderRows"></div>
+      </section>
+
+      <div class="card notice-card hidden" id="emptyOrders">
+        <h2>No current orders</h2>
+        <p>New orders appear here automatically when customers check out.</p>
+      </div>
+
+      <p class="card-note refresh-note">This list checks for new orders every 15 seconds.</p>
+    </main>
+
+  </div>
+
+  <script src="../../assets/js/core/navigation.js"></script>
+  <script src="../../assets/js/features/restaurant/restaurant-store.js"></script>
+  <script src="../../assets/js/features/orders/order-preparation.js"></script>
+  <script src="../../assets/js/pages/manager-orders.js"></script>
+</body>
+</html>
