@@ -23,16 +23,15 @@ Do not place large JS blocks inside HTML.
 Example Cart:
 
 ```text
-backend/src/Modules/Cart/
-├── CartController.php
-├── CartService.php
-└── CartRepository.php
+backend/controllers/CartController.php
+backend/models/Cart.php
 ```
 
-Only create the files actually needed.
+1. Model: put the SQL and business rules here.
+2. Controller: load the model with `require_once`, call it, and reply with `JsonResponse::send()`.
+3. Route: load the controller in `backend/routes/api.php` and add one line for each route.
 
-- Simple read/CRUD: Controller + Repository can be enough.
-- Complex workflows: Controller + Service + Repository.
+Copy the pattern in `HealthController.php` and `Health.php`.
 
 ## API routes
 
@@ -59,7 +58,7 @@ Discuss schema changes before merge. Never change only your local DB and forget 
 
 PHP classes: `PascalCase`
 - `OrderController.php`
-- `CartService.php`
+- `Cart.php`
 
 JS/CSS files: `kebab-case`
 - `order-tracking.js`
