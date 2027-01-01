@@ -21,7 +21,7 @@ database/schema.sql
 database/seeds.sql
 ```
 
-`schema.sql` creates `quickbite_local` and its 21 tables. `seeds.sql` adds the delivery zones, the delivery fee, and the Administrator and Auditor demo accounts.
+`schema.sql` creates `quickbite_local` and its 16 tables. `seeds.sql` adds the delivery zones, the delivery fee, and the Administrator and Auditor demo accounts.
 
 If the tables change later, drop `quickbite_local` and import both files again. This deletes your local test data.
 
