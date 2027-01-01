@@ -11,7 +11,7 @@ final class Database
             return self::$connection;
         }
 
-        $path = __DIR__ . '/../../config/local.php';
+        $path = __DIR__ . '/../config/local.php';
 
         if (!file_exists($path)) {
             throw new RuntimeException('Missing backend/config/local.php');

@@ -9,30 +9,41 @@
 - MySQL database
 - One monorepo
 
+## MVC
+
+| Part | Where | Job | Must not |
+|---|---|---|---|
+| Model | `backend/models/` | Database work (PDO, prepared statements) and business rules | Print HTML or JSON |
+| View | `frontend/` | HTML, CSS and JS that show the data | Run SQL or decide permissions |
+| Controller | `backend/controllers/` | Read the request, call the model, send JSON and the HTTP status | Contain SQL or HTML |
+
+In the classic PHP example the controller loads a PHP view. Here the controller sends JSON, and the page's JavaScript shows it. The three roles stay the same.
+
 ## Request flow
 
 ```text
-HTML page
+HTML page (View)
   -> JavaScript fetch()
-  -> API route
+  -> backend/public/index.php   (single entry point)
+  -> backend/routes/api.php     (which controller and method?)
   -> Controller
-  -> Service (when business logic exists)
-  -> Repository
+  -> Model
   -> MySQL
+  -> back to the Controller, which sends JSON
+  -> JavaScript updates the page
 ```
 
-## Backend responsibilities
+## Backend folders
 
-### Controller
-Reads request data, calls backend logic, returns JSON and HTTP status.
-
-### Service
-Contains business rules such as inventory reservation, order state rules, payment checks, and rider assignment rules.
-
-### Repository
-Contains PDO database queries and prepared statements.
-
-Simple CRUD does not need a forced service layer. Complex workflows should use Controller + Service + Repository.
+```text
+backend/
+├── config/        database settings (local.php is not in Git)
+├── controllers/   one class per area, e.g. HealthController.php
+├── core/          shared helpers: Database.php, JsonResponse.php
+├── models/        one class per area, e.g. Health.php
+├── public/        index.php, the single entry point
+└── routes/        api.php, the list of API routes
+```
 
 ## Frontend responsibilities
 
@@ -43,14 +54,14 @@ Simple CRUD does not need a forced service layer. Complex workflows should use C
 - `frontend/assets/css/components/`: reusable styles
 - `frontend/assets/css/pages/`: page-specific styles
 
-## Domain modules
+## Domain names
 
-Backend logic is organized by business domain, not user role.
+Name controllers and models after the data, not the user role.
 
 Preferred:
-`Modules/Orders/`
+`controllers/OrderController.php` and `models/Order.php`
 
-Avoid duplicating order logic under customer/admin/rider/restaurant folders.
+Avoid separate customer/admin/rider/restaurant copies of the order logic.
 
-Likely modules:
-Auth, Accounts, Addresses, Restaurants, Zones, Settings, Menu, Inventory, Cart, Checkout, Orders, Delivery, Payments, Notifications.
+Likely areas:
+Auth, Accounts, Addresses, Restaurants, Zones, Settings, Menu, Inventory, Cart, Checkout, Orders, Delivery, Payments, Notifications, Audit Schedules.

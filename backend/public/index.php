@@ -1,9 +1,8 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/Core/Database.php';
-require_once __DIR__ . '/../src/Core/JsonResponse.php';
-require_once __DIR__ . '/../src/Modules/Health/HealthController.php';
+require_once __DIR__ . '/../core/Database.php';
+require_once __DIR__ . '/../core/JsonResponse.php';
 
 $routes = require __DIR__ . '/../routes/api.php';
 
@@ -20,7 +19,9 @@ if (!isset($routes[$routeKey])) {
 }
 
 try {
-    $routes[$routeKey]();
+    [$controllerClass, $action] = $routes[$routeKey];
+    $controller = new $controllerClass();
+    $controller->$action();
 } catch (Throwable $exception) {
     error_log($exception->__toString());
     JsonResponse::send(['success' => false, 'message' => 'Internal server error.'], 500);

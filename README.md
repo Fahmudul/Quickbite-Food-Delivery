@@ -4,7 +4,7 @@ QuickBite uses HTML, CSS, Vanilla JavaScript, PHP, and MySQL with no application
 
 ## Architecture
 
-Multi-page frontend + PHP JSON API + MySQL.
+MVC: multi-page frontend (View) + PHP JSON API (Controller and Model) + MySQL.
 
 ```text
 HTML / CSS / Vanilla JS
@@ -21,8 +21,8 @@ MySQL
 ## Rules
 
 1. Frontend never talks directly to MySQL.
-2. SQL belongs in backend repositories, not HTML/JS.
-3. Business rules belong in services when the feature is complex.
+2. SQL belongs in backend models, not in controllers or HTML/JS.
+3. Business rules belong in models. Controllers stay thin.
 4. All API input must be validated server-side.
 5. Use prepared statements.
 6. Never commit credentials or API keys.
