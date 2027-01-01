@@ -14,13 +14,16 @@ C:\xampp\htdocs\quickbite
 
 ## 3. Create DB
 
-Run:
+In phpMyAdmin, open **Import** and run these two files in this order:
 
 ```text
 database/schema.sql
+database/seeds.sql
 ```
 
-This creates `quickbite_local`.
+`schema.sql` creates `quickbite_local` and its 21 tables. `seeds.sql` adds the delivery zones, the delivery fee, and the Administrator and Auditor demo accounts.
+
+If the tables change later, drop `quickbite_local` and import both files again. This deletes your local test data.
 
 ## 4. Configure backend
 
