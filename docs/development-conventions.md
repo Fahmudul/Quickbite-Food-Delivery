@@ -99,7 +99,7 @@ Typical:
 ```bash
 git checkout dev
 git pull origin dev
-git checkout -b feature/cart-reservation
+git checkout -b feature/qb-dev-018-cart
 ```
 
 Open PR back to `dev`. Do not push directly to `main`.

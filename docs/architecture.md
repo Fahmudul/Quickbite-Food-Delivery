@@ -64,4 +64,4 @@ Preferred:
 Avoid separate customer/admin/rider/restaurant copies of the order logic.
 
 Likely areas:
-Auth, Accounts, Addresses, Restaurants, Zones, Settings, Menu, Inventory, Cart, Checkout, Orders, Delivery, Payments, Notifications, Audit Schedules.
+Auth, Accounts, Addresses, Restaurants, Zones, Settings, Menu, Inventory, Cart, Checkout, Orders, Delivery, Delivery Problem Reports, Audit Schedules.

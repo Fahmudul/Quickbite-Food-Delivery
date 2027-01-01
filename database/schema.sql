@@ -1,4 +1,4 @@
--- QuickBite database schema (SRS v1.2, 21 tables)
+-- QuickBite database schema (SRS v1.3, 16 tables)
 -- Parent tables come first, so every foreign key points to a table that already exists.
 -- To start again: DROP DATABASE quickbite_local; then import schema.sql and seeds.sql.
 
@@ -37,7 +37,6 @@ CREATE TABLE password_reset_tokens (
 CREATE TABLE platform_settings (
   setting_id             TINYINT UNSIGNED PRIMARY KEY DEFAULT 1,
   fixed_delivery_fee     DECIMAL(10,2) NOT NULL,
-  payment_window_minutes SMALLINT UNSIGNED NOT NULL DEFAULT 15,
   updated_by_admin_id    INT UNSIGNED NULL,
   updated_at             DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (updated_by_admin_id) REFERENCES users (user_id),
@@ -84,8 +83,8 @@ CREATE TABLE restaurant_zones (
   FOREIGN KEY (zone_id) REFERENCES zones (zone_id)
 ) ENGINE=InnoDB;
 
--- stock_quantity is what is still free to sell. Reserving an item takes it out of stock;
--- releasing the reservation puts it back.
+-- stock_quantity goes down when an order is placed, and back up if the order is cancelled
+-- before preparation starts. Adding an item to a cart does not change it.
 CREATE TABLE menu_items (
   menu_item_id        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   restaurant_id       INT UNSIGNED NOT NULL,
@@ -144,15 +143,11 @@ CREATE TABLE customer_addresses (
   FOREIGN KEY (zone_id) REFERENCES zones (zone_id)
 ) ENGINE=InnoDB;
 
--- One cart per customer, used again for every order.
--- Expired = stock released, but the items stay as a draft (FR-16).
+-- One cart per customer, used again for every order. It does not hold stock or prices.
 CREATE TABLE carts (
   cart_id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   customer_user_id       INT UNSIGNED NOT NULL UNIQUE,
   restaurant_id          INT UNSIGNED NULL,     -- NULL while the cart is empty
-  cart_status            ENUM('Empty','Reserved','Expired','In Checkout') NOT NULL DEFAULT 'Empty',
-  reservation_started_at DATETIME NULL,
-  reservation_expires_at DATETIME NULL,
   created_at             DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (customer_user_id) REFERENCES users (user_id),
   FOREIGN KEY (restaurant_id) REFERENCES restaurants (restaurant_id)
@@ -163,9 +158,7 @@ CREATE TABLE cart_items (
   cart_id              INT UNSIGNED NOT NULL,
   menu_item_id         INT UNSIGNED NOT NULL,
   quantity             INT NOT NULL,
-  reserved_unit_price  DECIMAL(10,2) NOT NULL,
   special_instructions VARCHAR(255) NULL,
-  reservation_status   ENUM('Reserved','Released') NOT NULL DEFAULT 'Reserved',
   created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_cart_item (cart_id, menu_item_id),
   FOREIGN KEY (cart_id) REFERENCES carts (cart_id) ON DELETE CASCADE,
@@ -174,79 +167,24 @@ CREATE TABLE cart_items (
 ) ENGINE=InnoDB;
 
 -- ============================================================
--- Checkout and payment
--- ============================================================
-
--- A locked copy of the cart. Later changes to the cart, menu or address do not affect it.
-CREATE TABLE checkout_sessions (
-  checkout_id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  cart_id                   INT UNSIGNED NOT NULL,
-  customer_user_id          INT UNSIGNED NOT NULL,
-  restaurant_id             INT UNSIGNED NOT NULL,
-  address_id                INT UNSIGNED NULL,  -- becomes NULL if the customer deletes the address
-  address_snapshot          TEXT NOT NULL,
-  delivery_fee              DECIMAL(10,2) NOT NULL,
-  subtotal_amount           DECIMAL(10,2) NOT NULL,
-  total_amount              DECIMAL(10,2) NOT NULL,
-  payment_method            ENUM('COD','Online') NOT NULL,
-  checkout_status           ENUM('Payment Pending','Completed','Failed','Expired') NOT NULL DEFAULT 'Payment Pending',
-  locked_at                 DATETIME NULL,
-  payment_window_expires_at DATETIME NULL,
-  created_at                DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (cart_id) REFERENCES carts (cart_id),
-  FOREIGN KEY (customer_user_id) REFERENCES users (user_id),
-  FOREIGN KEY (restaurant_id) REFERENCES restaurants (restaurant_id),
-  FOREIGN KEY (address_id) REFERENCES customer_addresses (address_id) ON DELETE SET NULL,
-  CONSTRAINT chk_checkout_total CHECK (total_amount = subtotal_amount + delivery_fee)
-) ENGINE=InnoDB;
-
-CREATE TABLE checkout_items (
-  checkout_item_id     INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  checkout_id          INT UNSIGNED NOT NULL,
-  menu_item_id         INT UNSIGNED NOT NULL,
-  item_name_snapshot   VARCHAR(120) NOT NULL,
-  quantity             INT NOT NULL,
-  unit_price_snapshot  DECIMAL(10,2) NOT NULL,
-  special_instructions VARCHAR(255) NULL,
-  reservation_status   ENUM('Reserved','Released','Ordered') NOT NULL DEFAULT 'Reserved',
-  UNIQUE KEY uq_checkout_item (checkout_id, menu_item_id),
-  FOREIGN KEY (checkout_id) REFERENCES checkout_sessions (checkout_id),
-  FOREIGN KEY (menu_item_id) REFERENCES menu_items (menu_item_id),
-  CONSTRAINT chk_checkout_quantity CHECK (quantity > 0)
-) ENGINE=InnoDB;
-
-CREATE TABLE payment_attempts (
-  payment_id        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  checkout_id       INT UNSIGNED NOT NULL,
-  gateway_reference VARCHAR(100) NOT NULL UNIQUE,
-  attempt_number    INT UNSIGNED NOT NULL,
-  amount            DECIMAL(10,2) NOT NULL,
-  payment_status    ENUM('Initiated','Success','Failed','Unknown') NOT NULL DEFAULT 'Initiated',
-  initiated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  verified_at       DATETIME NULL,
-  UNIQUE KEY uq_checkout_attempt (checkout_id, attempt_number),
-  FOREIGN KEY (checkout_id) REFERENCES checkout_sessions (checkout_id)
-) ENGINE=InnoDB;
-
--- ============================================================
 -- Orders
 -- ============================================================
 
+-- Name, price, address and fee are copies, so old orders stay correct after later changes.
+-- Online payment is Coming Soon, so COD is the only method for now.
 CREATE TABLE orders (
   order_id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  checkout_id         INT UNSIGNED NOT NULL UNIQUE,       -- one checkout, at most one order
   customer_user_id    INT UNSIGNED NOT NULL,
   restaurant_id       INT UNSIGNED NOT NULL,
   address_snapshot    TEXT NOT NULL,
   delivery_fee        DECIMAL(10,2) NOT NULL,
   subtotal_amount     DECIMAL(10,2) NOT NULL,
   total_amount        DECIMAL(10,2) NOT NULL,
-  payment_method      ENUM('COD','Online') NOT NULL,
+  payment_method      ENUM('COD') NOT NULL DEFAULT 'COD',
   payment_status      ENUM('Unpaid','Paid') NOT NULL DEFAULT 'Unpaid',
   order_status        ENUM('Accepted','Preparing','Ready for Pickup','Picked Up','Delivered','Cancelled','Failed') NOT NULL DEFAULT 'Accepted',
   cancellation_reason VARCHAR(500) NULL,
   created_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (checkout_id) REFERENCES checkout_sessions (checkout_id),
   FOREIGN KEY (customer_user_id) REFERENCES users (user_id),
   FOREIGN KEY (restaurant_id) REFERENCES restaurants (restaurant_id),
   CONSTRAINT chk_order_total CHECK (total_amount = subtotal_amount + delivery_fee)
@@ -309,6 +247,7 @@ CREATE TABLE rider_assignments (
   FOREIGN KEY (assigned_by_admin_id) REFERENCES users (user_id)
 ) ENGINE=InnoDB;
 
+-- The rider can edit or delete a report only while it is Open. Resolved reports are locked.
 CREATE TABLE delivery_issues (
   issue_id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   order_id             INT UNSIGNED NOT NULL,
@@ -323,39 +262,4 @@ CREATE TABLE delivery_issues (
   FOREIGN KEY (order_id) REFERENCES orders (order_id),
   FOREIGN KEY (rider_id) REFERENCES riders (rider_id),
   FOREIGN KEY (reviewed_by_admin_id) REFERENCES users (user_id)
-) ENGINE=InnoDB;
-
--- ============================================================
--- Refund cases and emails
--- ============================================================
-
--- order_id is NULL when a payment succeeded but no order could be created.
--- created_by_admin_id is NULL when the system created the record.
-CREATE TABLE paid_order_exceptions (
-  exception_id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  order_id             INT UNSIGNED NULL,
-  payment_id           INT UNSIGNED NOT NULL,
-  created_by_admin_id  INT UNSIGNED NULL,
-  resolved_by_admin_id INT UNSIGNED NULL,
-  exception_type       ENUM('Order Cancelled','Delivery Failed','Order Not Created') NOT NULL,
-  exception_status     ENUM('Refund Needed','Resolved') NOT NULL DEFAULT 'Refund Needed',
-  notes                TEXT NULL,
-  created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  resolved_at          DATETIME NULL,
-  FOREIGN KEY (order_id) REFERENCES orders (order_id),
-  FOREIGN KEY (payment_id) REFERENCES payment_attempts (payment_id),
-  FOREIGN KEY (created_by_admin_id) REFERENCES users (user_id),
-  FOREIGN KEY (resolved_by_admin_id) REFERENCES users (user_id)
-) ENGINE=InnoDB;
-
-CREATE TABLE notification_logs (
-  notification_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  user_id         INT UNSIGNED NOT NULL,
-  order_id        INT UNSIGNED NULL,
-  event_type      ENUM('Application Approved','Application Rejected','Order Confirmed','Order Delivered','Password Reset') NOT NULL,
-  channel         ENUM('Email') NOT NULL DEFAULT 'Email',
-  delivery_status ENUM('Sent','Failed') NOT NULL,
-  sent_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (user_id) REFERENCES users (user_id),
-  FOREIGN KEY (order_id) REFERENCES orders (order_id)
 ) ENGINE=InnoDB;
