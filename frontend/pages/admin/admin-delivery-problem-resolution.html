@@ -8,9 +8,9 @@
     <link rel="stylesheet" href="../../assets/css/layout.css">
     <link rel="stylesheet" href="../../assets/css/pages/admin-delivery-problem-resolution.css">
     <script src="../../assets/js/core/navigation.js" defer></script>
-    <script src="../../assets/js/pages/admin-delivery-problem-resolution.js" defer></script>
+    <script type="module" src="../../assets/js/pages/admin-delivery-problem-resolution.js"></script>
 </head>
-<body data-user-role="admin">
+<body>
     <div class="admin-layout">
         <aside class="sidebar">
             <a class="sidebar-brand" href="../admin/admin-dashboard.html">QuickBite</a>
@@ -25,44 +25,66 @@
                 <p class="page-subtitle">Review rider reports and record the final resolution.</p>
             </header>
 
-            <section class="card resolution-card" aria-labelledby="resolutionOrderTitle">
+            <section class="card resolution-card issue-list-card" aria-labelledby="issueListTitle">
                 <div class="resolution-heading">
-                    <h2 id="resolutionOrderTitle">Order #QB-1019</h2>
-                    <span class="report-status" id="reportStatus">Issue reported</span>
+                    <h2 id="issueListTitle">Rider reports</h2>
+                    <span class="report-status" id="openCount">0 open</span>
+                </div>
+                <p class="resolution-error" id="pageMessage" role="alert"></p>
+                <div class="issue-table-wrap">
+                    <table class="issue-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Order</th>
+                                <th scope="col">Problem</th>
+                                <th scope="col">Rider</th>
+                                <th scope="col">Report</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="issueRows"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card resolution-card" id="resolutionCard" aria-labelledby="resolutionOrderTitle" hidden>
+                <div class="resolution-heading">
+                    <h2 id="resolutionOrderTitle">Order</h2>
+                    <span class="report-status" id="reportStatus"></span>
                 </div>
 
                 <div class="resolution-details">
                     <div class="resolution-detail">
                         <span>Rider</span>
-                        <strong>Jamil Uddin</strong>
+                        <strong id="riderName"></strong>
                     </div>
                     <div class="resolution-detail">
                         <span>Order status</span>
-                        <strong id="orderStatus">Picked Up</strong>
+                        <strong id="orderStatus"></strong>
                     </div>
                     <div class="resolution-detail">
                         <span>Customer</span>
-                        <strong>Nusrat Jahan</strong>
+                        <strong id="customerName"></strong>
                     </div>
                     <div class="resolution-detail">
                         <span>Payment method</span>
-                        <strong id="paymentMethod">Prepaid</strong>
+                        <strong id="paymentMethod"></strong>
                     </div>
                     <div class="resolution-detail">
                         <span>Restaurant</span>
-                        <strong>Urban Bites</strong>
+                        <strong id="restaurantName"></strong>
                     </div>
                     <div class="resolution-detail">
                         <span>Payment status</span>
-                        <strong id="paymentStatus">Paid</strong>
+                        <strong id="paymentStatus"></strong>
                     </div>
                 </div>
 
                 <div class="reported-issue">
                     <h3>Reported issue</h3>
                     <div class="reported-issue-content">
-                        <strong id="reportedIssueType">Customer unavailable</strong>
-                        <p id="reportedIssueDetails">The customer did not answer the phone and nobody was available at the delivery address.</p>
+                        <strong id="reportedIssueType"></strong>
+                        <p id="reportedIssueDetails"></p>
                     </div>
                 </div>
 
@@ -70,9 +92,9 @@
                     <div class="form-group">
                         <label class="form-label" for="resolutionOutcome">Resolution outcome</label>
                         <select class="form-input" id="resolutionOutcome" name="resolutionOutcome" required>
-                            <option value="">Select final outcome</option>
-                            <option value="Failed Delivery">Failed delivery confirmed</option>
-                            <option value="Delivered">Delivery completed</option>
+                            <option value="">Select an outcome</option>
+                            <option value="close">Close report, delivery continues</option>
+                            <option value="fail" id="failedOption">Mark delivery as Failed</option>
                         </select>
                         <small class="resolution-error" id="outcomeError" role="alert"></small>
                     </div>
@@ -80,20 +102,20 @@
                     <div class="form-group">
                         <label class="form-label" for="resolutionReason">Resolution note</label>
                         <textarea class="form-input resolution-note" id="resolutionReason" name="resolutionReason"
-                            rows="4" maxlength="500" placeholder="Write the reason and details of the final decision"
+                            rows="4" maxlength="500" placeholder="Write the reason and details of your decision"
                             required></textarea>
                         <small class="resolution-error" id="reasonError" role="alert"></small>
                     </div>
 
-                    <div class="payment-notice" id="paymentNotice">
-                        Prepaid failed deliveries may require refund handling through QB-DEV-025.
+                    <div class="payment-notice" id="paymentNotice" hidden>
+                        The order becomes Failed and the rider is free again. The payment stays Unpaid and stock is not restored.
                     </div>
 
-                    <button class="btn btn-primary" type="submit" id="resolveProblemButton">Resolve delivery</button>
-                    <p class="resolution-feedback" id="resolutionFeedback" role="status" aria-live="polite"></p>
+                    <button class="btn btn-primary" type="submit" id="resolveProblemButton">Save decision</button>
+                    <p class="resolution-error" id="formError" role="alert"></p>
                 </form>
 
-                <div class="resolution-complete" id="resolutionComplete" hidden>
+                <div class="resolution-complete" id="resolutionComplete" role="status" hidden>
                     <strong>Delivery problem resolved</strong>
                     <p id="resolutionResultText"></p>
                 </div>

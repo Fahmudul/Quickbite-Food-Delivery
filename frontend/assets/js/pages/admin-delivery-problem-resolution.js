@@ -1,159 +1,237 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const issue = {
-        orderId: "QB-1019",
-        orderStatus: "Picked Up",
-        reportStatus: "Issue reported",
-        riderId: "RIDER-205",
-        paymentMethod: "Prepaid",
-        paymentStatus: "Paid",
-        issueType: "Customer unavailable",
-        issueDetails: "The customer did not answer the phone and nobody was available at the delivery address.",
-        inventoryRestored: false,
-        outcome: "",
-        resolutionReason: "",
-        refundStatus: "Not required"
-    };
+// ADMIN-10 Delivery problem resolution, Administrator side (QB-DEV-033, FR-31, BR-19).
+// An Open report is closed (the delivery continues) or its order is marked Failed.
+import { apiRequest } from "../core/api.js";
+import { requireRole } from "../core/session.js";
 
-    const currentRole = document.body.dataset.userRole;
-    const form = document.getElementById("resolutionForm");
-    const outcomeInput = document.getElementById("resolutionOutcome");
-    const reasonInput = document.getElementById("resolutionReason");
-    const outcomeError = document.getElementById("outcomeError");
-    const reasonError = document.getElementById("reasonError");
-    const feedback = document.getElementById("resolutionFeedback");
-    const statusBadge = document.getElementById("reportStatus");
-    const orderStatus = document.getElementById("orderStatus");
-    const paymentStatus = document.getElementById("paymentStatus");
-    const paymentNotice = document.getElementById("paymentNotice");
-    const resolveButton = document.getElementById("resolveProblemButton");
-    const completedPanel = document.getElementById("resolutionComplete");
-    const resultText = document.getElementById("resolutionResultText");
+const pageMessage = document.getElementById("pageMessage");
+const issueRows = document.getElementById("issueRows");
+const openCount = document.getElementById("openCount");
+const card = document.getElementById("resolutionCard");
+const statusBadge = document.getElementById("reportStatus");
+const form = document.getElementById("resolutionForm");
+const outcomeInput = document.getElementById("resolutionOutcome");
+const failedOption = document.getElementById("failedOption");
+const notesInput = document.getElementById("resolutionReason");
+const outcomeError = document.getElementById("outcomeError");
+const notesError = document.getElementById("reasonError");
+const failNotice = document.getElementById("paymentNotice");
+const formError = document.getElementById("formError");
+const resolveButton = document.getElementById("resolveProblemButton");
+const completedPanel = document.getElementById("resolutionComplete");
 
-    function isAdmin() {
-        return currentRole === "admin";
-    }
+// The report shown in the card, or null while none is open.
+let issue = null;
 
-    function clearErrors() {
-        outcomeError.textContent = "";
-        reasonError.textContent = "";
-        outcomeInput.classList.remove("invalid");
-        reasonInput.classList.remove("invalid");
-        outcomeInput.removeAttribute("aria-invalid");
-        reasonInput.removeAttribute("aria-invalid");
-        feedback.textContent = "";
-    }
+function setText(id, text) {
+  document.getElementById(id).textContent = text;
+}
 
-    function showOutcomeError(message) {
-        outcomeError.textContent = message;
-        outcomeInput.classList.add("invalid");
-        outcomeInput.setAttribute("aria-invalid", "true");
-        outcomeInput.focus();
-    }
+function setBadge(badge, status) {
+  badge.className = `report-status${status === "Resolved" ? " resolved" : ""}`;
+  badge.textContent = status;
+}
 
-    function showReasonError(message) {
-        reasonError.textContent = message;
-        reasonInput.classList.add("invalid");
-        reasonInput.setAttribute("aria-invalid", "true");
-        reasonInput.focus();
-    }
+function makeCell(content) {
+  const cell = document.createElement("td");
+  cell.append(content);
+  return cell;
+}
 
-    function renderIssue() {
-        statusBadge.textContent = issue.reportStatus;
-        orderStatus.textContent = issue.orderStatus;
-        paymentStatus.textContent = issue.paymentStatus;
-        document.getElementById("reportedIssueType").textContent = issue.issueType;
-        document.getElementById("reportedIssueDetails").textContent = issue.issueDetails;
-    }
+function showTableNote(text) {
+  const row = document.createElement("tr");
+  const cell = makeCell(text);
+  cell.colSpan = 5;
+  row.append(cell);
+  issueRows.replaceChildren(row);
+}
 
-    form.addEventListener("submit", function (event) {
-        event.preventDefault();
-        clearErrors();
+function buildRow(item) {
+  const badge = document.createElement("span");
+  setBadge(badge, item.issue_status);
 
-        if (!isAdmin()) {
-            feedback.textContent = "Only an administrator can resolve delivery problems.";
-            return;
-        }
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "issue-action";
+  button.textContent = item.issue_status === "Open" ? "Review" : "View";
+  button.addEventListener("click", () => openIssue(item.issue_id));
 
-        if (issue.reportStatus !== "Issue reported") {
-            feedback.textContent = "This delivery problem has already been resolved.";
-            return;
-        }
+  const row = document.createElement("tr");
+  row.append(
+    makeCell(`#${item.order_id}`),
+    makeCell(item.issue_type),
+    makeCell(item.rider_name),
+    makeCell(badge),
+    makeCell(button)
+  );
+  return row;
+}
 
-        if (issue.orderStatus !== "Picked Up") {
-            feedback.textContent = "This resolution screen is for post-pickup delivery problems.";
-            return;
-        }
+async function loadIssues() {
+  const result = await apiRequest("/admin/delivery-issues");
+  const open = result.data.filter((item) => item.issue_status === "Open").length;
+  openCount.textContent = `${open} open`;
 
-        const outcome = outcomeInput.value;
-        const reason = reasonInput.value.trim();
+  if (result.data.length === 0) {
+    showTableNote("No delivery problems have been reported.");
+  } else {
+    issueRows.replaceChildren(...result.data.map(buildRow));
+  }
+}
 
-        if (!outcome) {
-            showOutcomeError("Please select a final resolution outcome.");
-            return;
-        }
+function clearErrors() {
+  outcomeError.textContent = "";
+  notesError.textContent = "";
+  formError.textContent = "";
+  for (const input of [outcomeInput, notesInput]) {
+    input.classList.remove("invalid");
+    input.removeAttribute("aria-invalid");
+  }
+}
 
-        if (!reason) {
-            showReasonError("Please enter the resolution note.");
-            return;
-        }
+function showFieldError(input, errorElement, message) {
+  errorElement.textContent = message;
+  input.classList.add("invalid");
+  input.setAttribute("aria-invalid", "true");
+  input.focus();
+}
 
-        if (reason.length < 10) {
-            showReasonError("Please enter at least 10 characters.");
-            return;
-        }
+function showIssue() {
+  const isOpen = issue.issue_status === "Open";
 
-        if (reason.length > 500) {
-            showReasonError("The resolution note cannot exceed 500 characters.");
-            return;
-        }
+  setText("resolutionOrderTitle", `Order #${issue.order_id}`);
+  setBadge(statusBadge, issue.issue_status);
+  setText("riderName", issue.rider_name);
+  setText("orderStatus", issue.order_status);
+  setText("customerName", issue.customer_name);
+  setText("paymentMethod", issue.payment_method);
+  setText("restaurantName", issue.restaurant_name);
+  setText("paymentStatus", issue.payment_status);
+  setText("reportedIssueType", issue.issue_type);
+  setText("reportedIssueDetails", issue.description);
 
-        const confirmed = window.confirm("Save this final delivery problem resolution?");
-        if (!confirmed) {
-            return;
-        }
+  form.hidden = !isOpen;
+  failedOption.disabled = issue.order_status !== "Picked Up";
+  completedPanel.hidden = isOpen;
+  if (!isOpen) {
+    setText(
+      "resolutionResultText",
+      `"${issue.resolution_notes}" (reviewed by ${issue.reviewed_by_name} on ${issue.reviewed_at})`
+    );
+  }
+  card.hidden = false;
+}
 
-        issue.outcome = outcome;
-        issue.resolutionReason = reason;
-        issue.reportStatus = "Resolved";
-        issue.orderStatus = outcome;
+async function loadIssue(issueId) {
+  const result = await apiRequest(`/admin/delivery-issues?id=${issueId}`);
+  issue = result.data;
+  showIssue();
+}
 
-        let resultMessage = "Resolution saved for order #" + issue.orderId + ". ";
+async function openIssue(issueId) {
+  pageMessage.textContent = "";
+  form.reset();
+  failNotice.hidden = true;
+  clearErrors();
 
-        if (outcome === "Failed Delivery") {
-            issue.inventoryRestored = false;
+  try {
+    await loadIssue(issueId);
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    card.hidden = true;
+    pageMessage.textContent = error.message;
+  }
+}
 
-            if (issue.paymentMethod === "COD") {
-                issue.paymentStatus = "Unpaid";
-                issue.refundStatus = "Not required for COD";
-                resultMessage += "COD remains unpaid. Inventory was not restored.";
-            } else {
-                issue.refundStatus = "Pending QB-DEV-025 resolution";
-                resultMessage += "Prepaid refund handling has been referred to QB-DEV-025. Inventory was not restored.";
-            }
-        } else {
-            issue.paymentStatus = "Paid";
-            resultMessage += "The order has been marked as delivered after review. Inventory was not restored by this resolution.";
-        }
+// A quick check to help the user. PHP checks the same rules again, and only PHP decides.
+function checkNotes(notes) {
+  if (notes === "") {
+    return "Please enter the resolution note.";
+  }
+  if (notes.length < 10) {
+    return "Please enter at least 10 characters.";
+  }
+  if (notes.length > 500) {
+    return "The resolution note cannot exceed 500 characters.";
+  }
+  return "";
+}
 
-        statusBadge.textContent = issue.reportStatus;
-        statusBadge.classList.add("resolved");
-        orderStatus.textContent = issue.orderStatus;
-        paymentStatus.textContent = issue.paymentStatus;
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearErrors();
 
-        form.hidden = true;
-        paymentNotice.hidden = true;
-        completedPanel.hidden = false;
-        resultText.textContent = resultMessage + " Recorded resolution: " + issue.resolutionReason;
+  const action = outcomeInput.value;
+  const notes = notesInput.value.trim();
+
+  if (action === "") {
+    showFieldError(outcomeInput, outcomeError, "Please select an outcome.");
+    return;
+  }
+  const notesProblem = checkNotes(notes);
+  if (notesProblem !== "") {
+    showFieldError(notesInput, notesError, notesProblem);
+    return;
+  }
+
+  const question = action === "fail"
+    ? `Mark order #${issue.order_id} as Failed? This cannot be undone.`
+    : "Close this report and let the delivery continue?";
+  if (!window.confirm(question)) {
+    return;
+  }
+
+  // Disabled until PHP answers, so a double click cannot send the form twice.
+  resolveButton.disabled = true;
+
+  try {
+    await apiRequest(`/admin/delivery-issues/${action}?id=${issue.issue_id}`, {
+      method: "POST",
+      body: { resolution_notes: notes },
     });
-
-    outcomeInput.addEventListener("change", clearErrors);
-    reasonInput.addEventListener("input", clearErrors);
-
-    if (!isAdmin()) {
-        form.hidden = true;
-        feedback.textContent = "Only administrators can resolve delivery problems.";
-        feedback.hidden = false;
+    await Promise.all([loadIssue(issue.issue_id), loadIssues()]);
+  } catch (error) {
+    if (error.errors && error.errors.resolution_notes) {
+      showFieldError(notesInput, notesError, error.errors.resolution_notes);
+    } else {
+      await showChangedIssue(error.message);
     }
-
-    renderIssue();
+  } finally {
+    resolveButton.disabled = false;
+  }
 });
+
+// The request was refused, so the report or order may have just changed: load both again.
+async function showChangedIssue(message) {
+  try {
+    await Promise.all([loadIssue(issue.issue_id), loadIssues()]);
+  } catch {
+    // The rider deleted the report, or the server is unreachable.
+    card.hidden = true;
+  }
+
+  if (card.hidden || form.hidden) {
+    pageMessage.textContent = message;
+  } else {
+    formError.textContent = message;
+  }
+}
+
+outcomeInput.addEventListener("change", () => {
+  clearErrors();
+  failNotice.hidden = outcomeInput.value !== "fail";
+});
+notesInput.addEventListener("input", clearErrors);
+
+async function start() {
+  showTableNote("Loading reports…");
+
+  try {
+    await requireRole("Administrator");
+    await loadIssues();
+  } catch (error) {
+    issueRows.replaceChildren();
+    pageMessage.textContent = error.message;
+  }
+}
+
+start();
