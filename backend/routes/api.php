@@ -27,6 +27,7 @@ require_once __DIR__ . '/../controllers/ZoneController.php';
 require_once __DIR__ . '/../controllers/PlatformSettingsController.php';
 require_once __DIR__ . '/../controllers/RiderAssignmentController.php';
 require_once __DIR__ . '/../controllers/DeliveryIssueReviewController.php';
+require_once __DIR__ . '/../controllers/OrderCancellationController.php';
 // ---------- end Hamza ----------
 
 // ---------- Controllers: Fahmudul ----------
@@ -68,6 +69,7 @@ return [
     'GET /api/admin/available-riders' => [RiderAssignmentController::class, 'availableRiders'],
     'POST /api/assignments' => [RiderAssignmentController::class, 'store'],
     'DELETE /api/assignments' => [RiderAssignmentController::class, 'destroy'],
+    'POST /api/orders/cancel' => [OrderCancellationController::class, 'cancel'],
     'GET /api/admin/delivery-issues' => [DeliveryIssueReviewController::class, 'index'],
     'POST /api/admin/delivery-issues/close' => [DeliveryIssueReviewController::class, 'close'],
     'POST /api/admin/delivery-issues/fail' => [DeliveryIssueReviewController::class, 'fail'],
