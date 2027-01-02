@@ -1,178 +1,146 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const order = {
-        id: "QB-1048",
-        status: "Preparing",
-        paymentMethod: "Prepaid",
-        riderAssigned: true,
-        inventoryRestored: false,
-        cancellationReason: "",
-        refundStatus: "Not required"
-    };
+// ADMIN-09 Order administration: one order and its rider (QB-DEV-030, FR-29).
+// Opened from ADMIN-08 as admin-order-administration.html?id=5.
+// The cancellation form stays switched off until QB-DEV-027 connects it to PHP.
+import { apiRequest } from "../core/api.js";
+import { requireRole } from "../core/session.js";
+import {
+  BEFORE_PICKUP,
+  assignRider,
+  loadRiderOptions,
+  statusClass,
+  unassignRider,
+} from "./admin-order-rider-controls.js";
 
-    const currentUserRole = document.body.dataset.userRole;
-    const reasonInput = document.getElementById("cancellationReason");
-    const reasonError = document.getElementById("reasonError");
-    const cancelButton = document.getElementById("cancelAdminOrderButton");
-    const statusBadge = document.getElementById("adminOrderStatus");
-    const feedback = document.getElementById("adminFeedback");
-    // Integration: the merged page shows the rider from the QB-DEV-030 assignment section.
-    const riderAssignment = document.getElementById("assignedRiderName");
+const pageMessage = document.getElementById("pageMessage");
+const orderGrid = document.getElementById("orderGrid");
+const statusBadge = document.getElementById("adminOrderStatus");
+const riderForm = document.getElementById("adminRiderForm");
+const riderSelect = document.getElementById("adminRiderSelect");
+const riderError = document.getElementById("adminRiderError");
+const feedback = document.getElementById("adminRiderFeedback");
+const assignButton = document.getElementById("adminAssignButton");
+const unassignButton = document.getElementById("adminUnassignButton");
 
-    const allowedCancellationStates = [
-        "Accepted",
-        "Preparing",
-        "Ready for Pickup"
-    ];
+const orderId = new URLSearchParams(window.location.search).get("id");
+let order = null;
 
-    function isAdmin() {
-        return currentUserRole === "admin";
-    }
+function setText(id, text) {
+  document.getElementById(id).textContent = text;
+}
 
-    function renderStatus() {
-        statusBadge.textContent = order.status;
-        statusBadge.className = "admin-status";
+function formatMoney(amount) {
+  return `৳${Number(amount).toFixed(2).replace(/\.00$/, "")}`;
+}
 
-        if (order.status === "Accepted") {
-            statusBadge.classList.add("status-accepted");
-        } else if (order.status === "Preparing") {
-            statusBadge.classList.add("status-preparing");
-        } else if (order.status === "Ready for Pickup") {
-            statusBadge.classList.add("status-ready");
-        } else if (order.status === "Picked Up") {
-            statusBadge.classList.add("status-picked-up");
-        } else if (order.status === "Delivered") {
-            statusBadge.classList.add("status-delivered");
-        } else {
-            statusBadge.classList.add("status-cancelled");
-        }
+function showOrder() {
+  setText("adminOrderTitle", `Order #${order.order_id}`);
+  setText("adminCustomerName", order.customer_name);
+  setText("adminRestaurantName", order.restaurant_name);
+  setText("adminPaymentMethod", `${order.payment_method} (${order.payment_status})`);
+  setText("adminOrderTotal", formatMoney(order.total_amount));
+  setText("assignedRiderName", order.rider_name || "Not assigned");
+  setText(
+    "adminOrderItems",
+    order.items.map((item) => `${item.item_name_snapshot} × ${item.quantity}`).join(", ") || "No items"
+  );
+  statusBadge.textContent = order.order_status;
+  statusBadge.className = `admin-status ${statusClass(order.order_status)}`;
+  orderGrid.hidden = false;
+}
 
-        cancelButton.disabled = !isAdmin()
-            || !allowedCancellationStates.includes(order.status);
+async function loadOrder() {
+  const result = await apiRequest(`/admin/orders?id=${encodeURIComponent(orderId)}`);
+  order = result.data;
+  showOrder();
 
-        if (order.status === "Picked Up") {
-            feedback.textContent = "This order has been picked up. Use the failed-delivery flow instead of cancellation.";
-        } else if (order.status === "Cancelled") {
-            feedback.textContent = "This order has already been cancelled.";
-        } else if (order.status === "Delivered") {
-            feedback.textContent = "A delivered order cannot be cancelled.";
-        }
-    }
+  const canChange = BEFORE_PICKUP.includes(order.order_status);
+  assignButton.textContent = order.rider_id ? "Reassign Rider" : "Assign Rider";
+  assignButton.disabled = true;
+  riderSelect.disabled = !canChange;
+  unassignButton.disabled = !canChange || order.rider_id === null;
 
-    function clearReasonError() {
-        reasonError.textContent = "";
-        reasonInput.classList.remove("invalid");
-        reasonInput.removeAttribute("aria-invalid");
-    }
+  if (canChange) {
+    const riderCount = await loadRiderOptions(riderSelect);
+    assignButton.disabled = riderCount === 0;
+  } else {
+    feedback.textContent = `The rider cannot be changed because this order is ${order.order_status}.`;
+  }
+}
 
-    function showReasonError(message) {
-        reasonError.textContent = message;
-        reasonInput.classList.add("invalid");
-        reasonInput.setAttribute("aria-invalid", "true");
-        reasonInput.focus();
-    }
+function clearMessages() {
+  riderError.textContent = "";
+  feedback.textContent = "";
+  riderSelect.classList.remove("invalid");
+  riderSelect.removeAttribute("aria-invalid");
+}
 
-    function addResultLine(list, message) {
-        const item = document.createElement("li");
-        item.textContent = message;
-        list.appendChild(item);
-    }
+function showRiderError(message) {
+  riderError.textContent = message;
+  riderSelect.classList.add("invalid");
+  riderSelect.setAttribute("aria-invalid", "true");
+}
 
-    cancelButton.addEventListener("click", function () {
-        feedback.textContent = "";
-        clearReasonError();
+// Runs one change. The buttons stay off until PHP answers, so a double click sends one request.
+async function change(request, successMessage) {
+  clearMessages();
+  assignButton.disabled = true;
+  unassignButton.disabled = true;
+  let errorMessage = "";
 
-        if (!isAdmin()) {
-            feedback.textContent = "Only an administrator can cancel this order.";
-            return;
-        }
+  try {
+    await request();
+  } catch (error) {
+    errorMessage = error.message;
+  }
 
-        if (!allowedCancellationStates.includes(order.status)) {
-            if (order.status === "Picked Up") {
-                feedback.textContent = "This order has been picked up. Use the failed-delivery flow.";
-            } else {
-                feedback.textContent = "This order cannot be cancelled in its current state.";
-            }
-            renderStatus();
-            return;
-        }
+  // Load again after a failure too: the order or rider may have just changed.
+  try {
+    await loadOrder();
+  } catch (error) {
+    errorMessage = errorMessage || error.message;
+  }
 
-        const reason = reasonInput.value.trim();
+  if (errorMessage === "") {
+    feedback.textContent = successMessage;
+  } else {
+    showRiderError(errorMessage);
+  }
+}
 
-        if (reason === "") {
-            showReasonError("Please enter a reason for cancelling this order.");
-            return;
-        }
+riderForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  clearMessages();
 
-        if (reason.length < 5) {
-            showReasonError("Please enter a reason with at least 5 characters.");
-            return;
-        }
+  if (riderSelect.value === "") {
+    showRiderError("Please select an available rider.");
+    riderSelect.focus();
+    return;
+  }
 
-        if (reason.length > 300) {
-            showReasonError("The reason cannot be longer than 300 characters.");
-            return;
-        }
-
-        const confirmed = window.confirm("Confirm cancellation of order #" + order.id + "?");
-        if (!confirmed) {
-            return;
-        }
-
-        const previousStatus = order.status;
-        order.cancellationReason = reason;
-        order.status = "Cancelled";
-
-        const results = [];
-
-        if (previousStatus === "Accepted" && !order.inventoryRestored) {
-            order.inventoryRestored = true;
-            results.push("Inventory restoration marked for this pre-preparation cancellation.");
-        } else {
-            results.push("Inventory was not restored because preparation had started.");
-        }
-
-        if (order.riderAssigned) {
-            order.riderAssigned = false;
-            riderAssignment.textContent = "Assignment released";
-            results.push("Pre-pickup rider assignment released.");
-        } else {
-            results.push("No rider assignment needed to be released.");
-        }
-
-        if (order.paymentMethod === "Prepaid") {
-            order.refundStatus = "Pending QB-DEV-025 resolution";
-            results.push("Prepaid refund referred for QB-DEV-025 resolution.");
-        } else {
-            order.refundStatus = "Not required for COD";
-            results.push("No refund required for Cash on Delivery.");
-        }
-
-        renderStatus();
-        feedback.textContent = "Order cancelled in this frontend demonstration. Recorded reason: " + order.cancellationReason;
-
-        const resultList = document.createElement("ul");
-        resultList.className = "admin-result-list";
-        feedback.appendChild(resultList);
-        while (results.length > 0) {
-            addResultLine(resultList, results.shift());
-        }
-
-        cancelButton.disabled = true;
-        reasonInput.disabled = true;
-
-        // Integration: tell the rider assignment controls (QB-DEV-030) the order is cancelled.
-        document.dispatchEvent(new CustomEvent("qb:order-cancelled", { detail: { orderId: order.id } }));
-    });
-
-    reasonInput.addEventListener("input", function () {
-        clearReasonError();
-    });
-
-    if (!isAdmin()) {
-        cancelButton.disabled = true;
-        reasonInput.disabled = true;
-        feedback.textContent = "Only administrators can manage order cancellation.";
-    }
-
-    renderStatus();
+  const riderId = riderSelect.value;
+  change(
+    () => assignRider(order.order_id, riderId),
+    order.rider_id ? "Rider assignment updated successfully." : "Rider assigned successfully."
+  );
 });
+
+unassignButton.addEventListener("click", () => {
+  change(() => unassignRider(order.assignment_id), "Rider unassigned successfully. The rider is now available.");
+});
+
+riderSelect.addEventListener("change", clearMessages);
+
+async function start() {
+  try {
+    await requireRole("Administrator");
+    if (!orderId) {
+      pageMessage.textContent = "Choose an order from the Orders & Riders page first.";
+      return;
+    }
+    await loadOrder();
+  } catch (error) {
+    pageMessage.textContent = error.message;
+  }
+}
+
+start();
