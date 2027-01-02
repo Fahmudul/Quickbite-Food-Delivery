@@ -16,7 +16,6 @@ async function loadUpcomingAudits() {
     rows.replaceChildren();
     for (const audit of audits) {
       const { row, actions } = createAuditRow(audit);
-      // The details page is built in QB-DEV-041.
       actions.append(createActionLink("View", `auditor-audit-details.html?id=${audit.audit_id}`));
       rows.append(row);
     }

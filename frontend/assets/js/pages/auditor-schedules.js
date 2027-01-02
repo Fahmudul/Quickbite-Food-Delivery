@@ -66,7 +66,6 @@ function showAudits(audits) {
       deleteButton.addEventListener("click", () => askToDelete(audit));
       actions.append(
         createActionLink("Edit", `auditor-schedule-form.html?id=${audit.audit_id}`),
-        // The details page with Record result is built in QB-DEV-041.
         createActionLink("Record result", `auditor-audit-details.html?id=${audit.audit_id}`),
         deleteButton
       );

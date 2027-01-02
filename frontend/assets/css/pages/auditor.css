@@ -195,10 +195,68 @@
   color: #6b7280;
 }
 
+/* ---------- AUD-04 audit details ---------- */
+
+#pageMessage + .schedule-layout {
+  margin-top: 20px;
+}
+
+.details-title {
+  font-size: 22px;
+  margin-bottom: 14px;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+  margin-top: 6px;
+}
+
+.details-grid .field-wide {
+  grid-column: 1 / -1;
+}
+
+.field-value {
+  font-size: 14px;
+  color: #6b7280;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.details-subheading {
+  margin-top: 24px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.side-column .card > p {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* display: grid / flex would otherwise override the hidden attribute. */
+.schedule-layout[hidden],
+.side-column .card[hidden] {
+  display: none;
+}
+
 /* ---------- small screens (SRS NFR-05) ---------- */
 
 @media (max-width: 1000px) {
   .quick-actions {
+    grid-template-columns: 1fr;
+  }
+
+  /* One column, like .two-column in role-page.css (this page's column sizes would override it). */
+  .schedule-layout {
     grid-template-columns: 1fr;
   }
 
@@ -210,5 +268,9 @@
 @media (max-width: 800px) {
   .filter-fields .field {
     width: 100%;
+  }
+
+  .details-grid {
+    grid-template-columns: 1fr;
   }
 }
