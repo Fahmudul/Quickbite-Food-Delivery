@@ -1,6 +1,6 @@
-// ADMIN-09 Order administration: one order and its rider (QB-DEV-030, FR-29).
+// ADMIN-09 Order administration: one order, its rider (QB-DEV-030, FR-29)
+// and its cancellation (QB-DEV-027, FR-24).
 // Opened from ADMIN-08 as admin-order-administration.html?id=5.
-// The cancellation form stays switched off until QB-DEV-027 connects it to PHP.
 import { apiRequest } from "../core/api.js";
 import { requireRole } from "../core/session.js";
 import {
@@ -20,6 +20,10 @@ const riderError = document.getElementById("adminRiderError");
 const feedback = document.getElementById("adminRiderFeedback");
 const assignButton = document.getElementById("adminAssignButton");
 const unassignButton = document.getElementById("adminUnassignButton");
+const reasonInput = document.getElementById("cancellationReason");
+const reasonError = document.getElementById("reasonError");
+const cancelButton = document.getElementById("cancelAdminOrderButton");
+const cancelNote = document.getElementById("adminFeedback");
 
 const orderId = new URLSearchParams(window.location.search).get("id");
 let order = null;
@@ -48,10 +52,37 @@ function showOrder() {
   orderGrid.hidden = false;
 }
 
+// The note under the Cancel Order button: why it is off, or the saved reason.
+function describeCancellation() {
+  if (order.order_status === "Accepted") {
+    return "Cancelling before preparation starts is not available yet.";
+  }
+  if (order.order_status === "Cancelled") {
+    return order.cancellation_reason
+      ? `This order was cancelled. Reason: ${order.cancellation_reason}`
+      : "This order was cancelled.";
+  }
+  if (order.order_status === "Picked Up") {
+    return "This order is already Picked Up. Use Delivery Problems instead.";
+  }
+  return canCancel() ? "" : `This order cannot be cancelled because it is ${order.order_status}.`;
+}
+
+function canCancel() {
+  return order.order_status === "Preparing" || order.order_status === "Ready for Pickup";
+}
+
+function showCancellation() {
+  reasonInput.disabled = !canCancel();
+  cancelButton.disabled = !canCancel();
+  cancelNote.textContent = describeCancellation();
+}
+
 async function loadOrder() {
   const result = await apiRequest(`/admin/orders?id=${encodeURIComponent(orderId)}`);
   order = result.data;
   showOrder();
+  showCancellation();
 
   const canChange = BEFORE_PICKUP.includes(order.order_status);
   assignButton.textContent = order.rider_id ? "Reassign Rider" : "Assign Rider";
@@ -129,6 +160,61 @@ unassignButton.addEventListener("click", () => {
 });
 
 riderSelect.addEventListener("change", clearMessages);
+
+function clearReasonError() {
+  reasonError.textContent = "";
+  reasonInput.classList.remove("invalid");
+  reasonInput.removeAttribute("aria-invalid");
+}
+
+function showReasonError(message) {
+  reasonError.textContent = message;
+  reasonInput.classList.add("invalid");
+  reasonInput.setAttribute("aria-invalid", "true");
+}
+
+cancelButton.addEventListener("click", async () => {
+  clearReasonError();
+  const reason = reasonInput.value.trim();
+
+  if (reason === "") {
+    showReasonError("Please enter the cancellation reason.");
+    reasonInput.focus();
+    return;
+  }
+  if (!window.confirm(`Cancel order #${order.order_id}? This cannot be undone.`)) {
+    return;
+  }
+
+  // Off until PHP answers, so a double click sends one request.
+  cancelButton.disabled = true;
+  let errorMessage = "";
+
+  try {
+    await apiRequest("/orders/cancel", {
+      method: "POST",
+      body: { order_id: order.order_id, cancellation_reason: reason },
+    });
+    reasonInput.value = "";
+  } catch (error) {
+    errorMessage = (error.errors && error.errors.cancellation_reason) || error.message;
+  }
+
+  // Load again after a failure too: the order may have just been picked up.
+  clearMessages();
+  try {
+    await loadOrder();
+  } catch (error) {
+    errorMessage = errorMessage || error.message;
+    cancelButton.disabled = false;
+  }
+
+  if (errorMessage !== "") {
+    showReasonError(errorMessage);
+  }
+});
+
+reasonInput.addEventListener("input", clearReasonError);
 
 async function start() {
   try {
