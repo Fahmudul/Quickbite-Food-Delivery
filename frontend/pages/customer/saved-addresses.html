@@ -22,57 +22,60 @@
       <section class="address-list-section">
         <h1 class="page-title">Saved delivery addresses</h1>
 
-        <div class="address-list" id="addressList">
-
-          <div class="address-card" data-default="true">
-            <h2 class="address-label">Home</h2>
-            <p class="address-text">House 12, Road 5, Dhanmondi, Dhaka</p>
-            <p class="address-default">Default address</p>
-            <div class="address-actions">
-              <a href="#" class="edit-link">Edit</a>
-              <a href="#" class="delete-link">Delete</a>
-            </div>
-          </div>
-
-          <div class="address-card" data-default="false">
-            <h2 class="address-label">University</h2>
-            <p class="address-text">AIUB, Kuratoli, Dhaka</p>
-            <a href="#" class="address-set-default">Set as default</a>
-            <div class="address-actions">
-              <a href="#" class="edit-link">Edit</a>
-              <a href="#" class="delete-link">Delete</a>
-            </div>
-          </div>
-
-        </div>
+        <p class="list-message" id="listMessage" role="status">Loading your addresses...</p>
+        <div class="address-list" id="addressList"></div>
       </section>
 
       <section class="login-card add-address-card">
-        <h2 class="card-title" id="addAddressTitle">Add address</h2>
+        <h2 class="card-title" id="formTitle">Add address</h2>
 
-        <p class="form-error-message" id="addressFormError"></p>
+        <p class="form-error-message" id="formMessage" role="alert"></p>
 
-        <form id="addAddressForm" action="#" method="post" novalidate>
+        <form id="addressForm" novalidate>
+          <fieldset class="form-fields" id="formFields" disabled>
 
           <div class="form-group">
-            <label for="addressLabel">Address label</label>
-            <input type="text" id="addressLabel" name="addressLabel" placeholder="e.g. Home" required>
-            <span class="field-error" id="addressLabelError"></span>
+            <label for="label">Address label</label>
+            <input type="text" id="label" name="label" placeholder="e.g. Home" maxlength="50" required>
+            <span class="field-error" id="labelError"></span>
           </div>
 
           <div class="form-group">
-            <label for="fullAddress">Full address</label>
-            <input type="text" id="fullAddress" name="fullAddress" placeholder="Enter the delivery address" required>
-            <span class="field-error" id="fullAddressError"></span>
+            <label for="zone_id">Delivery zone</label>
+            <select id="zone_id" name="zone_id" required>
+              <option value="">Choose a zone</option>
+            </select>
+            <span class="field-error" id="zone_idError"></span>
           </div>
 
           <div class="form-group">
-            <label for="deliveryNote">Delivery note</label>
-            <input type="text" id="deliveryNote" name="deliveryNote" placeholder="e.g. Call on arrival">
+            <label for="address_line">Full address</label>
+            <input type="text" id="address_line" name="address_line" placeholder="Enter the delivery address" maxlength="255" required>
+            <span class="field-error" id="address_lineError"></span>
           </div>
 
-          <button type="submit" class="btn-login" id="saveAddressBtn">Save Address</button>
+          <div class="form-group">
+            <label for="recipient_name">Receiver name (optional)</label>
+            <input type="text" id="recipient_name" name="recipient_name" placeholder="If someone else receives the order" maxlength="100">
+            <span class="field-error" id="recipient_nameError"></span>
+          </div>
 
+          <div class="form-group">
+            <label for="phone">Receiver phone (optional)</label>
+            <input type="tel" id="phone" name="phone" placeholder="01XXXXXXXXX" maxlength="11">
+            <span class="field-error" id="phoneError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="notes">Delivery note (optional)</label>
+            <input type="text" id="notes" name="notes" placeholder="e.g. Call on arrival" maxlength="255">
+            <span class="field-error" id="notesError"></span>
+          </div>
+
+          <button type="submit" class="btn-login" id="saveButton">Save Address</button>
+          <button type="button" class="btn-cancel" id="cancelButton" hidden>Cancel editing</button>
+
+          </fieldset>
         </form>
       </section>
 
@@ -81,7 +84,7 @@
 
   <script src="../../assets/js/core/navigation.js"></script>
 
-  <script src="../../assets/js/pages/saved-addresses.js"></script>
+  <script type="module" src="../../assets/js/pages/saved-addresses.js"></script>
 
 </body>
 </html>

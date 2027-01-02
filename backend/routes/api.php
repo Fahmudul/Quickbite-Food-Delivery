@@ -26,6 +26,7 @@ require_once __DIR__ . '/../controllers/AuthController.php';
 // ---------- end Hamza ----------
 
 // ---------- Controllers: Fahmudul ----------
+require_once __DIR__ . '/../controllers/AddressController.php';
 // ---------- end Fahmudul ----------
 
 return [
@@ -57,5 +58,9 @@ return [
     // ---------- end Hamza ----------
 
     // ---------- Routes: Fahmudul (Customer) ----------
+    'GET /api/addresses' => [AddressController::class, 'index'],
+    'POST /api/addresses' => [AddressController::class, 'store'],
+    'PUT /api/addresses' => [AddressController::class, 'update'],
+    'DELETE /api/addresses' => [AddressController::class, 'destroy'],
     // ---------- end Fahmudul ----------
 ];

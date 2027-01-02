@@ -88,38 +88,68 @@ body {
   margin-bottom: 14px;
 }
 
-.address-default,
-.address-set-default {
-  display: block;
+.address-detail,
+.address-warning,
+.address-default {
   font-size: 13px;
+  color: var(--muted);
   margin-bottom: 10px;
 }
 
-.address-default {
-  color: var(--muted);
+.address-warning {
+  color: var(--danger);
+}
+
+.address-set-default,
+.address-action {
+  font-family: inherit;
+  font-size: 13px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
 }
 
 .address-set-default {
+  display: block;
   color: var(--muted);
-  text-decoration: none;
-  width: fit-content;
+  margin-bottom: 10px;
 }
 
-.address-set-default:hover {
+.address-action {
   color: var(--primary);
-  text-decoration: underline;
-}
-
-.address-actions a {
-  color: var(--primary);
-  font-size: 13px;
   font-weight: 600;
-  text-decoration: none;
   margin-right: 16px;
 }
 
-.address-actions a:hover {
+.address-set-default:hover,
+.address-action:hover {
+  color: var(--primary);
   text-decoration: underline;
+}
+
+.address-set-default:disabled,
+.address-action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.list-message {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.list-message:empty {
+  display: none;
+}
+
+.form-fields {
+  border: none;
+}
+
+.form-fields:disabled {
+  opacity: 0.6;
 }
 
 .login-card {
@@ -156,7 +186,8 @@ body {
   margin-bottom: 6px;
 }
 
-.form-group input {
+.form-group input,
+.form-group select {
   display: block;
   width: 100%;
   font-size: 14px;
@@ -172,7 +203,8 @@ body {
   color: #9ca3af;
 }
 
-.form-group input:focus {
+.form-group input:focus,
+.form-group select:focus {
   outline: none;
   border-color: var(--primary);
 }
@@ -194,6 +226,24 @@ body {
 
 .btn-login:hover {
   background-color: #e23e3e;
+}
+
+.btn-cancel {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px 0;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text);
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-cancel[hidden] {
+  display: none;
 }
 
 .field-error {
