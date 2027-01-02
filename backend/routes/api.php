@@ -1,9 +1,48 @@
 <?php
 declare(strict_types=1);
 
+// 'METHOD /api/path' => [Controller class, method name]
+//
+// Each person adds lines ONLY inside their own section, in both parts of this file
+// (the require_once list and the routes list). Keeping to your own section means
+// two branches never change the same lines, so merging does not conflict.
+
+// ---------- Controllers: shared ----------
 require_once __DIR__ . '/../controllers/HealthController.php';
 
-// 'METHOD /api/path' => [Controller class, method name]
+// ---------- Controllers: Yusha ----------
+require_once __DIR__ . '/../controllers/SessionController.php';
+// ---------- end Yusha ----------
+
+// ---------- Controllers: Raiyan ----------
+// ---------- end Raiyan ----------
+
+// ---------- Controllers: Ehatesam ----------
+// ---------- end Ehatesam ----------
+
+// ---------- Controllers: Hamza ----------
+// ---------- end Hamza ----------
+
+// ---------- Controllers: Fahmudul ----------
+// ---------- end Fahmudul ----------
+
 return [
+    // ---------- Routes: shared ----------
     'GET /api/health' => [HealthController::class, 'show'],
+
+    // ---------- Routes: Yusha (shared helpers, Auditor) ----------
+    'GET /api/session' => [SessionController::class, 'show'],
+    // ---------- end Yusha ----------
+
+    // ---------- Routes: Raiyan (Restaurant Manager, login) ----------
+    // ---------- end Raiyan ----------
+
+    // ---------- Routes: Ehatesam (Delivery Rider, account, password reset) ----------
+    // ---------- end Ehatesam ----------
+
+    // ---------- Routes: Hamza (Administrator) ----------
+    // ---------- end Hamza ----------
+
+    // ---------- Routes: Fahmudul (Customer) ----------
+    // ---------- end Fahmudul ----------
 ];

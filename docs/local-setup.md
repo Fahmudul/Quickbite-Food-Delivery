@@ -41,6 +41,16 @@ backend/config/local.php
 
 Update credentials if needed. `local.php` is ignored by Git.
 
+## 4b. Let Apache write to `storage/` (macOS and Linux)
+
+Uploaded images go in `storage/uploads/` and password reset links in `storage/logs/`. On macOS and Linux, XAMPP's Apache runs as another user (`daemon`), so it cannot write there until you allow it. From the project folder, run once:
+
+```bash
+chmod a+w storage/uploads storage/logs
+```
+
+Git does not store this setting, so every teammate runs it on their own computer. Windows does not need it.
+
 ## 5. Health check
 
 Open:

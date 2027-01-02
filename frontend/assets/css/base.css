@@ -147,6 +147,25 @@ img {
     color: var(--danger);
 }
 
+/* Coming Soon (SRS section 7, work plan section 9).
+   One look for every feature that is not in this version. Use it for a label:
+     <span class="coming-soon">Coming Soon</span>
+   next to a disabled button or link, or for a page's only message:
+     <p class="coming-soon">Refunds are Coming Soon.</p>
+   Never show fake data next to it. */
+.coming-soon {
+    display: inline-block;
+    padding: 4px 10px;
+    border: 1px dashed #d1d5db;
+    border-radius: 20px;
+    background-color: #f3f4f6;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    vertical-align: middle;
+}
+
 /* Smaller screens */
 @media (max-width: 600px) {
     .container {

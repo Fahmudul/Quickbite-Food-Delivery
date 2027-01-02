@@ -1,0 +1,3 @@
+# Private server files, such as password reset links (SRS FR-04).
+# The browser may never open anything in this folder.
+Require all denied

@@ -1,0 +1,28 @@
+# Uploaded images (saved by backend/core/ImageUpload.php).
+# Nothing uploaded may ever run as code, whatever its name.
+
+# Switch PHP off in this folder.
+<IfModule php_module>
+    php_flag engine off
+</IfModule>
+<IfModule php7_module>
+    php_flag engine off
+</IfModule>
+<IfModule php5_module>
+    php_flag engine off
+</IfModule>
+
+# Some Apache setups run any file with ".php" anywhere in its name (e.g. photo.php.jpg). Undo that here.
+RemoveHandler .php .phtml .phar .php3 .php4 .php5 .php7 .phps .pht .cgi .pl .py
+RemoveType .php .phtml .phar .php3 .php4 .php5 .php7 .phps .pht
+SetHandler none
+Options -Indexes -ExecCGI
+
+# Serve only images, and tell the browser not to guess another type.
+Require all denied
+<FilesMatch "(?i)\.(jpe?g|png|webp)$">
+    Require all granted
+</FilesMatch>
+<IfModule headers_module>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
