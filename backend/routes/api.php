@@ -12,6 +12,7 @@ require_once __DIR__ . '/../controllers/HealthController.php';
 
 // ---------- Controllers: Yusha ----------
 require_once __DIR__ . '/../controllers/SessionController.php';
+require_once __DIR__ . '/../controllers/AuditScheduleController.php';
 // ---------- end Yusha ----------
 
 // ---------- Controllers: Raiyan ----------
@@ -32,6 +33,11 @@ return [
 
     // ---------- Routes: Yusha (shared helpers, Auditor) ----------
     'GET /api/session' => [SessionController::class, 'show'],
+    'GET /api/audits' => [AuditScheduleController::class, 'index'],
+    'POST /api/audits' => [AuditScheduleController::class, 'store'],
+    'PUT /api/audits' => [AuditScheduleController::class, 'update'],
+    'DELETE /api/audits' => [AuditScheduleController::class, 'destroy'],
+    'GET /api/audits/restaurants' => [AuditScheduleController::class, 'restaurants'],
     // ---------- end Yusha ----------
 
     // ---------- Routes: Raiyan (Restaurant Manager, login) ----------

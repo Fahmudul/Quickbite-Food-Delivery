@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Schedules | Auditor | QuickBite</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components/role-page.css">
+  <link rel="stylesheet" href="../../assets/css/pages/auditor.css">
+  <script src="../../assets/js/core/navigation.js" defer></script>
+  <script type="module" src="../../assets/js/pages/auditor-schedules.js"></script>
+</head>
+<body>
+  <div class="layout admin-layout">
+    <aside class="sidebar">
+      <a class="sidebar-brand" href="auditor-dashboard.html">QuickBite</a>
+      <p class="sidebar-role">Auditor</p>
+      <nav class="sidebar-nav" aria-label="Auditor navigation" data-qb-nav="auditor"></nav>
+      <a class="sidebar-logout" href="../auth/login.html">Logout</a>
+    </aside>
+
+    <main class="main">
+      <div class="heading-row">
+        <div class="page-heading">
+          <h1>Audit schedules</h1>
+          <p>Plan, update and close restaurant audits.</p>
+        </div>
+        <a class="btn-primary" href="auditor-schedule-form.html">New schedule</a>
+      </div>
+
+      <div class="message-box" id="pageMessage" role="status" hidden></div>
+
+      <div class="filter-fields" role="group" aria-label="Filter audits">
+        <div class="field">
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter">
+            <option value="">All statuses</option>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="restaurantFilter">Restaurant</label>
+          <select id="restaurantFilter">
+            <option value="">All restaurants</option>
+          </select>
+        </div>
+      </div>
+
+      <section class="card audit-table" aria-label="Audit schedules">
+        <div class="table-head audit-grid">
+          <span>Audit</span>
+          <span>Restaurant</span>
+          <span>Date and time</span>
+          <span>Status</span>
+          <span>Actions</span>
+        </div>
+        <div id="auditRows"></div>
+        <p class="empty-message" id="listStatus" role="status">Loading audits…</p>
+      </section>
+
+      <!-- Shown after choosing Delete (FR-37). -->
+      <section class="pink-panel confirm-panel" id="deletePanel" aria-labelledby="deleteQuestion" hidden>
+        <div>
+          <p class="pink-panel-title" id="deleteQuestion"></p>
+          <p class="pink-panel-text">Only Scheduled audits can be deleted, and this cannot be undone.</p>
+        </div>
+        <div class="button-row">
+          <button type="button" class="btn-primary" id="confirmDeleteButton">Delete schedule</button>
+          <button type="button" class="btn-secondary" id="keepButton">Keep</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

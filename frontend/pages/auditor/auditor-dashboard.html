@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Auditor | QuickBite</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components/role-page.css">
+  <link rel="stylesheet" href="../../assets/css/pages/auditor.css">
+  <script src="../../assets/js/core/navigation.js" defer></script>
+  <script type="module" src="../../assets/js/pages/auditor-dashboard.js"></script>
+</head>
+<body>
+  <div class="layout admin-layout">
+    <aside class="sidebar">
+      <a class="sidebar-brand" href="auditor-dashboard.html">QuickBite</a>
+      <p class="sidebar-role">Auditor</p>
+      <nav class="sidebar-nav" aria-label="Auditor navigation" data-qb-nav="auditor"></nav>
+      <a class="sidebar-logout" href="../auth/login.html">Logout</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-heading">
+        <h1>Auditor dashboard</h1>
+        <p>Plan restaurant audits and review their results.</p>
+      </div>
+
+      <div class="quick-actions">
+        <a class="card quick-action" href="auditor-schedules.html">
+          <h2>Audit Schedules</h2>
+          <p>View, edit, delete and close restaurant audits.</p>
+          <span class="quick-action-link">Open →</span>
+        </a>
+        <a class="card quick-action" href="auditor-schedule-form.html">
+          <h2>New Schedule</h2>
+          <p>Plan an audit for an approved restaurant.</p>
+          <span class="quick-action-link">Create →</span>
+        </a>
+        <!-- Restaurant Audit History is built in QB-DEV-042. -->
+        <span class="card quick-action is-disabled" aria-disabled="true">
+          <h2>Restaurant Audit History</h2>
+          <p>See the past and upcoming audits of each restaurant.</p>
+          <span class="quick-action-link">Open →</span>
+        </span>
+      </div>
+
+      <section class="card audit-table" aria-labelledby="upcomingHeading">
+        <h2 id="upcomingHeading">Upcoming audits</h2>
+        <div class="table-head audit-grid">
+          <span>Audit</span>
+          <span>Restaurant</span>
+          <span>Date and time</span>
+          <span>Status</span>
+          <span>Actions</span>
+        </div>
+        <div id="upcomingRows"></div>
+        <p class="empty-message" id="upcomingStatus" role="status">Loading audits…</p>
+      </section>
+
+      <div class="message-box" id="pageMessage" role="alert" hidden></div>
+
+      <section class="pink-panel" aria-label="Audit scope">
+        <p class="pink-panel-title">An audit result never changes a restaurant’s status, menu or orders.</p>
+        <p class="pink-panel-text">Results are kept for review in Restaurant Audit History.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
