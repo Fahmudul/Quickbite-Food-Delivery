@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Details | Auditor | QuickBite</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components/role-page.css">
+  <link rel="stylesheet" href="../../assets/css/pages/auditor.css">
+  <script src="../../assets/js/core/navigation.js" defer></script>
+  <script type="module" src="../../assets/js/pages/auditor-audit-details.js"></script>
+</head>
+<body>
+  <div class="layout admin-layout">
+    <aside class="sidebar">
+      <a class="sidebar-brand" href="auditor-dashboard.html">QuickBite</a>
+      <p class="sidebar-role">Auditor</p>
+      <nav class="sidebar-nav" aria-label="Auditor navigation" data-qb-nav="auditor"></nav>
+      <a class="sidebar-logout" href="../auth/login.html">Logout</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-heading">
+        <h1>Audit details</h1>
+        <p>Record the result after the audit, or cancel it with a reason.</p>
+      </div>
+
+      <div class="message-box" id="pageMessage" role="alert" hidden></div>
+
+      <div class="two-column schedule-layout" id="detailsLayout" hidden>
+        <section class="card" aria-labelledby="auditTitle">
+          <h2 class="details-title" id="auditTitle"></h2>
+          <div id="auditStatus"></div>
+
+          <div class="details-grid">
+            <div class="field">
+              <span class="field-label">Restaurant</span>
+              <p class="field-value" id="restaurantName"></p>
+            </div>
+            <div class="field">
+              <span class="field-label">Audit type</span>
+              <p class="field-value" id="auditType"></p>
+            </div>
+            <div class="field">
+              <span class="field-label">Date and time</span>
+              <p class="field-value" id="scheduledAt"></p>
+            </div>
+            <div class="field">
+              <span class="field-label">Notes</span>
+              <p class="field-value" id="auditNotes"></p>
+            </div>
+          </div>
+
+          <!-- Shown while the audit is Scheduled -->
+          <form id="resultForm" novalidate hidden>
+            <h3 class="details-subheading">Record result</h3>
+
+            <div class="field">
+              <label for="audit_result">Result</label>
+              <select id="audit_result" name="audit_result" required aria-describedby="audit_resultError">
+                <option value="">Choose a result</option>
+                <option value="Pass">Pass</option>
+                <option value="Needs Improvement">Needs Improvement</option>
+                <option value="Fail">Fail</option>
+              </select>
+            </div>
+            <p class="error-text" id="audit_resultError"></p>
+
+            <div class="field">
+              <label for="remarks">Remarks</label>
+              <textarea id="remarks" name="remarks" rows="2" maxlength="2000" required
+                        placeholder="Required when completing an audit" aria-describedby="remarksError"></textarea>
+            </div>
+            <p class="error-text" id="remarksError"></p>
+
+            <div class="button-row">
+              <button type="submit" class="btn-primary" id="resultButton">Record result</button>
+            </div>
+          </form>
+
+          <!-- Shown once the audit is Completed or Cancelled (read-only) -->
+          <div id="closedDetails" hidden>
+            <h3 class="details-subheading" id="closedHeading"></h3>
+            <div class="details-grid" id="closedFields"></div>
+          </div>
+        </section>
+
+        <div class="side-column">
+          <!-- Shown while the audit is Scheduled -->
+          <section class="card side-card" id="cancelCard" aria-labelledby="cancelHeading" hidden>
+            <h2 id="cancelHeading">Cancel audit</h2>
+            <p>Use this if the audit will not take place.</p>
+
+            <form id="cancelForm" novalidate>
+              <div class="field">
+                <label for="cancellation_reason">Cancellation reason</label>
+                <textarea id="cancellation_reason" name="cancellation_reason" rows="2" maxlength="500" required
+                          placeholder="Required when cancelling an audit"
+                          aria-describedby="cancellation_reasonError"></textarea>
+              </div>
+              <p class="error-text" id="cancellation_reasonError"></p>
+
+              <div class="button-row">
+                <button type="submit" class="btn-secondary" id="cancelButton">Cancel audit</button>
+              </div>
+            </form>
+          </section>
+
+          <aside class="card side-card" aria-labelledby="afterHeading">
+            <h2 id="afterHeading">After closing</h2>
+            <ul class="rule-list">
+              <li>Result options are Pass, Needs Improvement and Fail.</li>
+              <li>Completed and Cancelled audits are locked. This page then shows the result or reason as read-only.</li>
+              <li>The restaurant’s status, menu and orders do not change.</li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

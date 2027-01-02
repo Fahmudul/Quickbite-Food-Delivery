@@ -71,6 +71,34 @@ class AuditScheduleController
         JsonResponse::send(['success' => true, 'data' => null]);
     }
 
+    // POST /api/audits/complete?id=5   {audit_result, remarks}
+    public function complete(): void
+    {
+        $user = Auth::requireRole('Auditor');
+        $auditId = Request::queryInt('id');
+
+        AuditSchedule::complete($auditId, $user['user_id'], Request::json());
+
+        JsonResponse::send([
+            'success' => true,
+            'data' => AuditSchedule::findForAuditor($auditId, $user['user_id']),
+        ]);
+    }
+
+    // POST /api/audits/cancel?id=5   {cancellation_reason}
+    public function cancel(): void
+    {
+        $user = Auth::requireRole('Auditor');
+        $auditId = Request::queryInt('id');
+
+        AuditSchedule::cancel($auditId, $user['user_id'], Request::json());
+
+        JsonResponse::send([
+            'success' => true,
+            'data' => AuditSchedule::findForAuditor($auditId, $user['user_id']),
+        ]);
+    }
+
     // GET /api/audits/restaurants   approved restaurants for the dropdown
     public function restaurants(): void
     {

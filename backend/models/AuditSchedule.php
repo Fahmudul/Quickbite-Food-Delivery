@@ -1,16 +1,19 @@
 <?php
 declare(strict_types=1);
 
-// Model: audit schedules (SRS FR-34 to FR-37, BR-16, BR-17).
+// Model: audit schedules (SRS FR-34 to FR-38, BR-16 to BR-18).
 // All SQL and rules for audits live here. No JSON, no HTML.
 //
 // Every query includes auditor_user_id = ?, so an auditor only sees and changes
 // their own audits. Changes also include audit_status = 'Scheduled', so a
-// Completed or Cancelled audit can never be edited or deleted (BR-17).
+// Completed or Cancelled audit can never be edited, deleted or reopened (BR-17).
+// Closing an audit writes only to audit_schedules: the restaurant's status,
+// menu and orders are never touched (BR-18).
 final class AuditSchedule
 {
     public const TYPES = ['Hygiene & Food Safety', 'Menu & Pricing', 'Service Quality', 'Documents & Compliance'];
     public const STATUSES = ['Scheduled', 'Completed', 'Cancelled'];
+    public const RESULTS = ['Pass', 'Needs Improvement', 'Fail'];
 
     private const SELECT_AUDIT =
         'SELECT a.audit_id, a.restaurant_id, r.name AS restaurant_name, a.title, a.audit_type,
@@ -103,6 +106,64 @@ final class AuditSchedule
              WHERE audit_id = ? AND auditor_user_id = ? AND audit_status = 'Scheduled'"
         );
         $statement->execute([$auditId, $auditorId]);
+
+        if ($statement->rowCount() === 0) {
+            self::requireScheduled($auditId, $auditorId);
+        }
+    }
+
+    // Scheduled -> Completed with a result and remarks (FR-38).
+    public static function complete(int $auditId, int $auditorId, array $input): void
+    {
+        $errors = [];
+
+        $result = $input['audit_result'] ?? null;
+        if (!is_string($result) || !in_array($result, self::RESULTS, true)) {
+            $errors['audit_result'] = 'Choose a result.';
+        }
+
+        $remarks = is_string($input['remarks'] ?? null) ? trim($input['remarks']) : '';
+        if ($remarks === '') {
+            $errors['remarks'] = 'Remarks are required.';
+        } elseif (mb_strlen($remarks) > 2000) {
+            $errors['remarks'] = 'Remarks must be 2000 characters or fewer.';
+        }
+
+        if ($errors !== []) {
+            throw new HttpError(422, 'Please check the highlighted fields.', $errors);
+        }
+
+        $statement = Database::connection()->prepare(
+            "UPDATE audit_schedules
+             SET audit_status = 'Completed', audit_result = ?, remarks = ?, completed_at = NOW()
+             WHERE audit_id = ? AND auditor_user_id = ? AND audit_status = 'Scheduled'"
+        );
+        $statement->execute([$result, $remarks, $auditId, $auditorId]);
+
+        // Always changes a row when it is allowed (the status changes), so 0 rows
+        // means missing, someone else's, or already closed.
+        if ($statement->rowCount() === 0) {
+            self::requireScheduled($auditId, $auditorId);
+        }
+    }
+
+    // Scheduled -> Cancelled with a reason (FR-38).
+    public static function cancel(int $auditId, int $auditorId, array $input): void
+    {
+        $reason = is_string($input['cancellation_reason'] ?? null) ? trim($input['cancellation_reason']) : '';
+        if ($reason === '') {
+            throw new HttpError(422, 'Please check the highlighted fields.', ['cancellation_reason' => 'A cancellation reason is required.']);
+        }
+        if (mb_strlen($reason) > 500) {
+            throw new HttpError(422, 'Please check the highlighted fields.', ['cancellation_reason' => 'The reason must be 500 characters or fewer.']);
+        }
+
+        $statement = Database::connection()->prepare(
+            "UPDATE audit_schedules
+             SET audit_status = 'Cancelled', cancellation_reason = ?
+             WHERE audit_id = ? AND auditor_user_id = ? AND audit_status = 'Scheduled'"
+        );
+        $statement->execute([$reason, $auditId, $auditorId]);
 
         if ($statement->rowCount() === 0) {
             self::requireScheduled($auditId, $auditorId);
