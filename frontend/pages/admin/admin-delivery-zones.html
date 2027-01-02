@@ -8,9 +8,9 @@
     <link rel="stylesheet" href="../../assets/css/layout.css">
     <link rel="stylesheet" href="../../assets/css/pages/admin-delivery-zones.css">
     <script src="../../assets/js/core/navigation.js" defer></script>
-    <script src="../../assets/js/pages/admin-delivery-zones.js" defer></script>
+    <script type="module" src="../../assets/js/pages/admin-delivery-zones.js"></script>
 </head>
-<body class="dz-page" data-user-role="admin">
+<body class="dz-page">
     <div class="admin-layout">
         <aside class="sidebar">
             <a class="sidebar-brand" href="../admin/admin-dashboard.html">QuickBite</a>
@@ -32,9 +32,7 @@
                 </button>
             </header>
 
-            <div class="dz-role-notice" id="roleNotice" role="alert" hidden>
-                Only administrators can manage delivery zones.
-            </div>
+            <div class="dz-role-notice" id="pageMessage" role="alert" hidden></div>
 
             <section class="dz-card" aria-labelledby="zonesHeading">
                 <div class="dz-section-heading">

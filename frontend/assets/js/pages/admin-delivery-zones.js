@@ -1,265 +1,224 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const tableBody = document.getElementById("zoneTableBody");
-    const zoneForm = document.getElementById("zoneForm");
-    const zoneNameInput = document.getElementById("zoneName");
-    const zoneNameError = document.getElementById("zoneNameError");
-    const formMessage = document.getElementById("formMessage");
-    const formHeading = document.getElementById("formHeading");
-    const formDescription = document.getElementById("formDescription");
-    const saveZoneButton = document.getElementById("saveZoneButton");
-    const cancelEditButton = document.getElementById("cancelEditButton");
-    const addZoneButton = document.getElementById("addZoneButton");
-    const zoneCount = document.getElementById("zoneCount");
-    const roleNotice = document.getElementById("roleNotice");
+// ADMIN-06 Delivery zone management (QB-DEV-008, FR-05).
+// Zones are read from and saved to PHP: GET, POST and PUT /api/zones.
+import { apiRequest } from "../core/api.js";
+import { requireRole } from "../core/session.js";
 
-    const userRole = document.body.dataset.userRole;
-    let editingZoneId = null;
+const tableBody = document.getElementById("zoneTableBody");
+const zoneCount = document.getElementById("zoneCount");
+const pageMessage = document.getElementById("pageMessage");
+const addZoneButton = document.getElementById("addZoneButton");
+const zoneFormSection = document.getElementById("zoneFormSection");
+const zoneForm = document.getElementById("zoneForm");
+const zoneNameInput = document.getElementById("zoneName");
+const zoneNameError = document.getElementById("zoneNameError");
+const formMessage = document.getElementById("formMessage");
+const formHeading = document.getElementById("formHeading");
+const formDescription = document.getElementById("formDescription");
+const saveZoneButton = document.getElementById("saveZoneButton");
+const cancelEditButton = document.getElementById("cancelEditButton");
 
-    let zones = [
-        { id: 1, name: "Uttara", active: true },
-        { id: 2, name: "Banani", active: true },
-        { id: 3, name: "Dhanmondi", active: true },
-        { id: 4, name: "Mirpur", active: false }
-    ];
+// The ID of the zone being edited, or null when adding a new one.
+let editingZoneId = null;
 
-    function isAdmin() {
-        return userRole === "admin";
-    }
+function makeCell(className, value) {
+  const cell = document.createElement("td");
+  cell.className = className;
+  cell.textContent = value;
+  return cell;
+}
 
-    function makeCell(className, value) {
-        const cell = document.createElement("td");
-        cell.className = className;
-        cell.textContent = value;
-        return cell;
-    }
+function makeButton(label, extraClass, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `dz-small-button ${extraClass}`.trim();
+  button.textContent = label;
+  button.addEventListener("click", () => onClick(button));
+  return button;
+}
 
-    function makeActionButton(label, action, zoneId, extraClass) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "dz-small-button " + extraClass;
-        button.textContent = label;
-        button.dataset.action = action;
-        button.dataset.zoneId = zoneId;
-        button.disabled = !isAdmin();
-        return button;
-    }
+// One full-width table row, used while loading and when there is nothing to show.
+function showTableNote(text) {
+  const row = document.createElement("tr");
+  const cell = makeCell("dz-availability", text);
+  cell.colSpan = 4;
+  row.append(cell);
+  tableBody.replaceChildren(row);
+}
 
-    function showZones() {
-        tableBody.replaceChildren();
+function buildRow(zone) {
+  const statusBadge = document.createElement("span");
+  statusBadge.className = `dz-status ${zone.is_active ? "dz-status-active" : "dz-status-inactive"}`;
+  statusBadge.textContent = zone.is_active ? "Active" : "Inactive";
+  const statusCell = document.createElement("td");
+  statusCell.append(statusBadge);
 
-        zones.forEach(function (zone) {
-            const row = document.createElement("tr");
-            const nameCell = makeCell("dz-zone-name", zone.name);
-            const statusCell = document.createElement("td");
-            const statusBadge = document.createElement("span");
+  const actions = document.createElement("div");
+  actions.className = "dz-actions";
+  actions.append(
+    makeButton("Edit", "", () => startEditing(zone)),
+    makeButton(
+      zone.is_active ? "Deactivate" : "Activate",
+      zone.is_active ? "dz-disable-button" : "dz-enable-button",
+      (button) => toggleZone(zone, button)
+    )
+  );
+  const actionCell = document.createElement("td");
+  actionCell.className = "dz-action-cell";
+  actionCell.append(actions);
 
-            statusBadge.className = zone.active
-                ? "dz-status dz-status-active"
-                : "dz-status dz-status-inactive";
-            statusBadge.textContent = zone.active ? "Active" : "Inactive";
-            statusCell.appendChild(statusBadge);
+  const row = document.createElement("tr");
+  row.append(
+    makeCell("dz-zone-name", zone.zone_name),
+    statusCell,
+    makeCell("dz-availability", zone.is_active ? "Available for new selections" : "Not available for new selections"),
+    actionCell
+  );
+  return row;
+}
 
-            const availabilityText = zone.active
-                ? "Available for new selections"
-                : "Not available for new selections";
-            const availabilityCell = makeCell("dz-availability", availabilityText);
+function showPageError(message) {
+  pageMessage.textContent = message;
+  pageMessage.hidden = message === "";
+}
 
-            const actionCell = document.createElement("td");
-            const actionGroup = document.createElement("div");
-            actionCell.className = "dz-action-cell";
-            actionGroup.className = "dz-actions";
+async function loadZones() {
+  const result = await apiRequest("/zones");
+  const zones = result.data;
 
-            actionGroup.appendChild(
-                makeActionButton("Edit", "edit", zone.id, "")
-            );
+  zoneCount.textContent = zones.length + (zones.length === 1 ? " zone" : " zones");
 
-            const toggleButton = makeActionButton(
-                zone.active ? "Deactivate" : "Activate",
-                "toggle",
-                zone.id,
-                zone.active ? "dz-disable-button" : "dz-enable-button"
-            );
+  if (zones.length === 0) {
+    showTableNote("No delivery zones yet. Add the first one below.");
+  } else {
+    tableBody.replaceChildren(...zones.map(buildRow));
+  }
+}
 
-            actionGroup.appendChild(toggleButton);
-            actionCell.appendChild(actionGroup);
-            row.append(nameCell, statusCell, availabilityCell, actionCell);
-            tableBody.appendChild(row);
-        });
+// Switch a zone on or off. PHP saves it, then the list is loaded again.
+async function toggleZone(zone, button) {
+  button.disabled = true;
+  showPageError("");
 
-        zoneCount.textContent = zones.length + (zones.length === 1 ? " zone" : " zones");
-    }
+  try {
+    await apiRequest(`/zones?id=${zone.zone_id}`, { method: "PUT", body: { is_active: !zone.is_active } });
+    await loadZones();
+  } catch (error) {
+    showPageError(error.message);
+    button.disabled = false;
+  }
+}
 
-    function clearMessages() {
-        zoneNameError.textContent = "";
-        formMessage.textContent = "";
-        zoneNameInput.classList.remove("dz-invalid");
-        zoneNameInput.removeAttribute("aria-invalid");
-    }
+function clearNameError() {
+  zoneNameError.textContent = "";
+  zoneNameInput.classList.remove("dz-invalid");
+  zoneNameInput.removeAttribute("aria-invalid");
+}
 
-    function showError(message) {
-        zoneNameError.textContent = message;
-        zoneNameInput.classList.add("dz-invalid");
-        zoneNameInput.setAttribute("aria-invalid", "true");
-        zoneNameInput.focus();
-    }
+function showNameError(message) {
+  zoneNameError.textContent = message;
+  zoneNameInput.classList.add("dz-invalid");
+  zoneNameInput.setAttribute("aria-invalid", "true");
+  zoneNameInput.focus();
+}
 
-    function resetForm() {
-        editingZoneId = null;
-        zoneForm.reset();
-        clearMessages();
-        formHeading.textContent = "Add a Delivery Zone";
-        formDescription.textContent = "Enter the name of the delivery area.";
-        saveZoneButton.textContent = "Save Zone";
-        cancelEditButton.hidden = true;
-    }
+function resetForm() {
+  editingZoneId = null;
+  zoneForm.reset();
+  clearNameError();
+  formMessage.textContent = "";
+  formHeading.textContent = "Add a Delivery Zone";
+  formDescription.textContent = "Enter the name of the delivery area.";
+  saveZoneButton.textContent = "Save Zone";
+  cancelEditButton.hidden = true;
+}
 
-    function editZone(zoneId) {
-        const zone = zones.find(function (item) {
-            return item.id === zoneId;
-        });
+function goToForm() {
+  zoneFormSection.scrollIntoView({ behavior: "smooth", block: "center" });
+  zoneNameInput.focus({ preventScroll: true });
+}
 
-        if (!zone || !isAdmin()) {
-            return;
-        }
+function startEditing(zone) {
+  resetForm();
+  editingZoneId = zone.zone_id;
+  zoneNameInput.value = zone.zone_name;
+  formHeading.textContent = "Edit Delivery Zone";
+  formDescription.textContent = "Update the name of this delivery area.";
+  saveZoneButton.textContent = "Update Zone";
+  cancelEditButton.hidden = false;
+  goToForm();
+}
 
-        editingZoneId = zone.id;
-        zoneNameInput.value = zone.name;
-        clearMessages();
-        formHeading.textContent = "Edit Delivery Zone";
-        formDescription.textContent = "Update the name of this delivery area.";
-        saveZoneButton.textContent = "Update Zone";
-        cancelEditButton.hidden = false;
+// A quick check to help the user. PHP checks the same rules again, and only PHP decides.
+function checkZoneName(name) {
+  if (name === "") {
+    return "Please enter a zone name.";
+  }
+  if (!/^[A-Za-z0-9][A-Za-z0-9 '-]*$/.test(name)) {
+    return "Use letters, numbers, spaces, hyphens or apostrophes only.";
+  }
+  if (name.length < 2) {
+    return "Zone name must contain at least 2 characters.";
+  }
+  if (name.length > 40) {
+    return "Zone name cannot be longer than 40 characters.";
+  }
+  return "";
+}
 
-        document.getElementById("zoneFormSection").scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
+zoneForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearNameError();
+  formMessage.textContent = "";
+  showPageError("");
 
-        zoneNameInput.focus();
-    }
+  const zoneName = zoneNameInput.value.trim().replace(/\s+/g, " ");
+  const nameError = checkZoneName(zoneName);
+  if (nameError !== "") {
+    showNameError(nameError);
+    return;
+  }
 
-    function validateZoneName(name) {
-        if (name.length < 2) {
-            return "Zone name must contain at least 2 characters.";
-        }
+  const isNew = editingZoneId === null;
+  // Disabled until PHP answers, so a double click cannot send the form twice.
+  saveZoneButton.disabled = true;
 
-        if (name.length > 40) {
-            return "Zone name cannot be longer than 40 characters.";
-        }
-
-        if (!/^[A-Za-z0-9][A-Za-z0-9\s'-]*$/.test(name)) {
-            return "Use letters, numbers, spaces, hyphens or apostrophes only.";
-        }
-
-        const duplicate = zones.some(function (zone) {
-            return zone.name.toLowerCase() === name.toLowerCase()
-                && zone.id !== editingZoneId;
-        });
-
-        if (duplicate) {
-            return "This delivery zone already exists.";
-        }
-
-        return "";
-    }
-
-    zoneForm.addEventListener("submit", function (event) {
-        event.preventDefault();
-
-        if (!isAdmin()) {
-            formMessage.textContent = "Only administrators can manage delivery zones.";
-            return;
-        }
-
-        const zoneName = zoneNameInput.value.trim().replace(/\s+/g, " ");
-        clearMessages();
-
-        if (zoneName === "") {
-            showError("Please enter a zone name.");
-            return;
-        }
-
-        const errorMessage = validateZoneName(zoneName);
-
-        if (errorMessage !== "") {
-            showError(errorMessage);
-            return;
-        }
-
-        const successMessage = editingZoneId === null
-            ? "Delivery zone added successfully."
-            : "Delivery zone updated successfully.";
-
-        if (editingZoneId === null) {
-            zones.push({
-                id: Date.now(),
-                name: zoneName,
-                active: true
-            });
-        } else {
-            const zone = zones.find(function (item) {
-                return item.id === editingZoneId;
-            });
-
-            if (zone) {
-                zone.name = zoneName;
-            }
-        }
-
-        showZones();
-        resetForm();
-        formMessage.textContent = successMessage;
+  try {
+    await apiRequest(isNew ? "/zones" : `/zones?id=${editingZoneId}`, {
+      method: isNew ? "POST" : "PUT",
+      body: { zone_name: zoneName },
     });
-
-    tableBody.addEventListener("click", function (event) {
-        const button = event.target.closest("button[data-action]");
-
-        if (!button || !isAdmin()) {
-            return;
-        }
-
-        const zoneId = Number(button.dataset.zoneId);
-        const zone = zones.find(function (item) {
-            return item.id === zoneId;
-        });
-
-        if (!zone) {
-            return;
-        }
-
-        if (button.dataset.action === "edit") {
-            editZone(zoneId);
-        }
-
-        if (button.dataset.action === "toggle") {
-            zone.active = !zone.active;
-            showZones();
-        }
-    });
-
-    zoneNameInput.addEventListener("input", function () {
-        if (zoneNameError.textContent !== "") {
-            clearMessages();
-        }
-    });
-
-    addZoneButton.addEventListener("click", function () {
-        resetForm();
-        document.getElementById("zoneFormSection").scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
-        zoneNameInput.focus();
-    });
-
-    cancelEditButton.addEventListener("click", resetForm);
-
-    if (!isAdmin()) {
-        roleNotice.hidden = false;
-        addZoneButton.disabled = true;
-        saveZoneButton.disabled = true;
-        zoneNameInput.disabled = true;
+    resetForm();
+    formMessage.textContent = isNew ? "Delivery zone added successfully." : "Delivery zone updated successfully.";
+    await loadZones();
+  } catch (error) {
+    if (error.errors && error.errors.zone_name) {
+      showNameError(error.errors.zone_name);
+    } else {
+      showPageError(error.message);
+      pageMessage.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-
-    showZones();
+  } finally {
+    saveZoneButton.disabled = false;
+  }
 });
+
+zoneNameInput.addEventListener("input", clearNameError);
+cancelEditButton.addEventListener("click", resetForm);
+addZoneButton.addEventListener("click", () => {
+  resetForm();
+  goToForm();
+});
+
+async function start() {
+  showTableNote("Loading delivery zones…");
+
+  try {
+    await requireRole("Administrator");
+    await loadZones();
+  } catch (error) {
+    tableBody.replaceChildren();
+    showPageError(error.message);
+  }
+}
+
+start();
