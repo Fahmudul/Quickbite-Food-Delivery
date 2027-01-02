@@ -8,9 +8,9 @@
     <link rel="stylesheet" href="../../assets/css/layout.css">
     <link rel="stylesheet" href="../../assets/css/pages/admin-delivery-fee.css">
     <script src="../../assets/js/core/navigation.js" defer></script>
-    <script src="../../assets/js/pages/admin-delivery-fee.js" defer></script>
+    <script type="module" src="../../assets/js/pages/admin-delivery-fee.js"></script>
 </head>
-<body data-user-role="admin">
+<body>
     <div class="admin-layout">
         <aside class="sidebar">
             <a class="sidebar-brand" href="../admin/admin-dashboard.html">QuickBite</a>
@@ -27,7 +27,7 @@
 
             <section class="card fee-card" aria-labelledby="feeHeading">
                 <h2 id="feeHeading">Current delivery fee</h2>
-                <p class="fee-amount" id="currentFee">৳ 60</p>
+                <p class="fee-amount" id="currentFee">Loading…</p>
 
                 <form id="feeForm" novalidate>
                     <label class="form-label" for="newFee">New delivery fee (BDT)</label>
@@ -43,9 +43,7 @@
 
                 <p class="fee-note">The updated fee applies to new checkouts. Existing orders keep their original delivery fee.</p>
             </section>
-            <p class="fee-access-message" id="accessMessage" role="alert" hidden>
-                Only administrators can update the delivery fee.
-            </p>
+            <p class="fee-access-message" id="pageMessage" role="alert" hidden></p>
         </main>
     </div>
 </body>

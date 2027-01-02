@@ -24,6 +24,7 @@ require_once __DIR__ . '/../controllers/AuthController.php';
 
 // ---------- Controllers: Hamza ----------
 require_once __DIR__ . '/../controllers/ZoneController.php';
+require_once __DIR__ . '/../controllers/PlatformSettingsController.php';
 // ---------- end Hamza ----------
 
 // ---------- Controllers: Fahmudul ----------
@@ -59,6 +60,8 @@ return [
     'GET /api/zones' => [ZoneController::class, 'index'],
     'POST /api/zones' => [ZoneController::class, 'store'],
     'PUT /api/zones' => [ZoneController::class, 'update'],
+    'GET /api/settings/delivery-fee' => [PlatformSettingsController::class, 'show'],
+    'PUT /api/settings/delivery-fee' => [PlatformSettingsController::class, 'update'],
     // ---------- end Hamza ----------
 
     // ---------- Routes: Fahmudul (Customer) ----------
