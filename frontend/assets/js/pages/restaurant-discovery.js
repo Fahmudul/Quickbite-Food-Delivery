@@ -1,91 +1,108 @@
-document.addEventListener("DOMContentLoaded", function () {
+// CUST-01 Restaurant Discovery (QB-DEV-016, FR-08).
+import { apiRequest } from "../core/api.js";
+import { requireRole } from "../core/session.js";
+import { createElement, createStatusBadge } from "../features/restaurant/restaurant-display.js";
 
-  var zoneSelect = document.getElementById("deliveryArea");
+const zoneSelect = document.getElementById("deliveryArea");
+const grid = document.getElementById("restaurantGrid");
+const message = document.getElementById("pageMessage");
 
-  // Integration (QB-DEV-009/012): restaurants approved by the admin get a card too,
-  // copied from the Burger House card and linked to restaurant-menu.html?id=...
-  if (typeof qbGetRestaurants === "function") {
-    var templateCard = document.querySelector('.restaurant-card[data-restaurant-id="r-1"]');
-    qbGetRestaurants().forEach(function (restaurant) {
-      if (!templateCard || document.querySelector('.restaurant-card[data-restaurant-id="' + restaurant.id + '"]')) {
-        return;
-      }
-      var newCard = templateCard.cloneNode(true);
-      newCard.setAttribute("data-restaurant-id", restaurant.id);
-      newCard.href = "restaurant-menu.html?id=" + encodeURIComponent(restaurant.id);
-      templateCard.parentNode.appendChild(newCard);
-    });
+function showMessage(text) {
+  message.textContent = text;
+  message.classList.toggle("hidden", text === "");
+}
+
+function buildCard(restaurant) {
+  const card = createElement("a", "restaurant-card");
+  card.href = `restaurant-menu.html?id=${restaurant.restaurant_id}`;
+  card.classList.toggle("is-closed", restaurant.order_acceptance_status !== "Accepting Orders");
+
+  // There is no restaurant photo in this version, so show the first letter.
+  const image = createElement("div", "restaurant-image", restaurant.name.charAt(0).toUpperCase());
+  image.setAttribute("aria-hidden", "true");
+
+  const info = createElement("div", "restaurant-info");
+  info.append(
+    createElement("h2", "restaurant-name", restaurant.name),
+    createElement("p", "restaurant-meta", restaurant.cuisine || "Restaurant"),
+    createStatusBadge(restaurant.order_acceptance_status),
+  );
+
+  card.append(image, info);
+  return card;
+}
+
+async function loadRestaurants() {
+  const zoneId = zoneSelect.value;
+  grid.replaceChildren();
+  showMessage("Loading restaurants...");
+
+  // Keep the zone in the address, so Back and Refresh show the same list.
+  history.replaceState(null, "", `?zone_id=${encodeURIComponent(zoneId)}`);
+
+  let restaurants = [];
+  let text = "";
+  try {
+    restaurants = (await apiRequest(`/restaurants?zone_id=${encodeURIComponent(zoneId)}`)).data;
+    text = restaurants.length === 0 ? "No restaurants are currently serving this delivery zone." : "";
+  } catch (error) {
+    text = error.message;
   }
 
-  var restaurantCards = document.querySelectorAll(".restaurant-card");
-  var noResultsMessage = document.getElementById("noResultsMessage");
+  // The customer may have chosen another zone while this one was loading.
+  if (zoneSelect.value === zoneId) {
+    grid.replaceChildren(...restaurants.map(buildCard));
+    showMessage(text);
+  }
+}
 
-  // Integration (QB-DEV-012): a card linked to a restaurant record uses the
-  // manager's saved profile and delivery zones (features/restaurant/restaurant-store.js).
-  if (typeof qbFindRestaurantById === "function") {
-    restaurantCards.forEach(function (card) {
-      var restaurantId = card.getAttribute("data-restaurant-id");
-      var restaurant = restaurantId ? qbFindRestaurantById(restaurantId) : null;
-      if (!restaurant) {
-        return;
-      }
+// Start with the zone in the address, else the customer's default address, else the first zone.
+async function chooseFirstZone() {
+  const fromAddressBar = new URLSearchParams(window.location.search).get("zone_id");
+  const hasZone = (id) => [...zoneSelect.options].some((option) => option.value === String(id));
 
-      card.querySelector(".restaurant-name").textContent = restaurant.name;
-      card.querySelector(".restaurant-meta").textContent = restaurant.cuisine + " • 20-30 min";
-      // A restaurant may serve several zones (FR-06); data-zone holds them space-separated.
-      card.setAttribute("data-zone", qbRestaurantActiveZones(restaurant).join(" ").toLowerCase());
-
-      // QB-DEV-013: operating status. Closed restaurants stay visible but cannot take carts (FR-08).
-      var badge = card.querySelector(".status-badge");
-      badge.textContent = QB_RESTAURANT_STATUS[restaurant.status];
-      badge.classList.toggle("status-badge-closed", restaurant.status === "closed");
-      badge.classList.toggle("status-badge-stopping", restaurant.status === "stopping");
-      card.classList.toggle("is-closed", restaurant.status === "closed");
-    });
+  if (fromAddressBar && hasZone(fromAddressBar)) {
+    zoneSelect.value = fromAddressBar;
+    return;
   }
 
-  function filterByZone() {
-    var selectedZone = zoneSelect.value;
-    var visibleCount = 0;
-
-    restaurantCards.forEach(function (card) {
-      var cardZones = (card.getAttribute("data-zone") || "").split(" ");
-      if (cardZones.indexOf(selectedZone) !== -1) {
-        card.classList.remove("hidden");
-        visibleCount++;
-      } else {
-        card.classList.add("hidden");
-      }
-    });
-
-    if (visibleCount === 0) {
-      noResultsMessage.classList.remove("hidden");
-    } else {
-      noResultsMessage.classList.add("hidden");
+  try {
+    const [defaultAddress] = (await apiRequest("/addresses")).data;
+    if (defaultAddress && hasZone(defaultAddress.zone_id)) {
+      zoneSelect.value = String(defaultAddress.zone_id);
     }
+  } catch {
+    // Only a convenience: the first zone stays selected.
+  }
+}
+
+async function start() {
+  await requireRole("Customer");
+
+  // Active zones only: GET /api/zones (QB-DEV-008).
+  let zones;
+  try {
+    zones = (await apiRequest("/zones")).data;
+  } catch {
+    showMessage("Delivery zones could not be loaded, so restaurants cannot be shown right now.");
+    return;
   }
 
-  zoneSelect.addEventListener("change", filterByZone);
-
-  filterByZone();
-
-  restaurantCards.forEach(function (card) {
-    if (card.classList.contains("is-closed")) {
-      card.addEventListener("click", function (event) {
-        event.preventDefault();
-        alert("This restaurant is closed right now and is not accepting orders.");
-      });
-    }
-  });
-
-  var cartCountBadge = document.getElementById("cartCount");
-  var cartData = JSON.parse(localStorage.getItem("quickbite_cart"));
-
-  if (cartCountBadge && cartData && cartData.items && cartData.items.length > 0) {
-    var totalItems = 0;
-    for (var i = 0; i < cartData.items.length; i++) {
-      totalItems += cartData.items[i].qty;
-    }
-    cartCountBadge.textContent = totalItems;
+  if (zones.length === 0) {
+    showMessage("There are no active delivery zones right now.");
+    return;
   }
-});
+
+  for (const zone of zones) {
+    const option = createElement("option", "", zone.zone_name);
+    option.value = zone.zone_id;
+    zoneSelect.append(option);
+  }
+
+  await chooseFirstZone();
+  zoneSelect.disabled = false;
+  await loadRestaurants();
+}
+
+zoneSelect.addEventListener("change", loadRestaurants);
+start().catch((error) => showMessage(error.message));

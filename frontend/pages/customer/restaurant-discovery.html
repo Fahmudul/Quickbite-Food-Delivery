@@ -20,53 +20,18 @@
   <main class="page-content">
 
     <h1 class="page-title">Restaurants serving your area</h1>
-    <form class="filter-bar" action="#" method="get">
+    <div class="filter-bar">
       <label for="deliveryArea">Delivery zone</label>
-      <select id="deliveryArea" name="deliveryArea">
-        <option value="dhanmondi" selected>Dhanmondi</option>
-        <option value="uttara">Uttara</option>
-        <option value="banani">Banani</option>
-      </select>
-    </form>
-
-    <div class="restaurant-grid" id="restaurantGrid">
-
-      <a href="../../pages/customer/restaurant-menu.html" class="restaurant-card" data-zone="dhanmondi" data-restaurant-id="r-1">
-        <div class="restaurant-image">Restaurant image</div>
-        <div class="restaurant-info">
-          <h2 class="restaurant-name">Burger House</h2>
-          <p class="restaurant-meta">Burgers &bull; 20-30 min</p>
-          <span class="status-badge">Accepting Orders</span>
-        </div>
-      </a>
-
-      <article class="restaurant-card" data-zone="dhanmondi">
-        <div class="restaurant-image">Restaurant image</div>
-        <div class="restaurant-info">
-          <h2 class="restaurant-name">Spice Kitchen</h2>
-          <p class="restaurant-meta">Indian &bull; 25-35 min</p>
-          <span class="status-badge">Accepting Orders</span>
-        </div>
-      </article>
-
-      <article class="restaurant-card is-closed" data-zone="dhanmondi">
-        <div class="restaurant-image">Restaurant image</div>
-        <div class="restaurant-info">
-          <h2 class="restaurant-name">Pizza Corner</h2>
-          <p class="restaurant-meta">Pizza &bull; 15-25 min</p>
-          <span class="status-badge status-badge-closed">Closed</span>
-        </div>
-      </article>
-
+      <select id="deliveryArea" disabled></select>
     </div>
 
-    <p class="no-results-message hidden" id="noResultsMessage">No restaurants are currently serving this delivery zone.</p>
+    <p class="no-results-message" id="pageMessage" role="status">Loading restaurants...</p>
+    <div class="restaurant-grid" id="restaurantGrid"></div>
   </main>
 
   <script src="../../assets/js/core/navigation.js"></script>
 
-  <script src="../../assets/js/features/restaurant/restaurant-store.js"></script>
-  <script src="../../assets/js/pages/restaurant-discovery.js"></script>
+  <script type="module" src="../../assets/js/pages/restaurant-discovery.js"></script>
 
 </body>
 </html>
