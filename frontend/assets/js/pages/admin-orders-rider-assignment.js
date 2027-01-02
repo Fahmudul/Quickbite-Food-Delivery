@@ -1,281 +1,216 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const orders = [
-        { id: "QB-1048", customer: "Rahim Ahmed", status: "Accepted", riderId: null },
-        { id: "QB-1050", customer: "Nabila Rahman", status: "Preparing", riderId: "R-102" },
-        { id: "QB-1046", customer: "Omar Faruk", status: "Ready for Pickup", riderId: "R-105" }
-    ];
+// ADMIN-08 Orders and rider assignment (QB-DEV-030, FR-29).
+import { apiRequest } from "../core/api.js";
+import { requireRole } from "../core/session.js";
+import {
+  BEFORE_PICKUP,
+  assignRider,
+  loadRiderOptions,
+  statusClass,
+  unassignRider,
+} from "./admin-order-rider-controls.js";
 
-    const riders = [
-        { id: "R-101", name: "Sabbir Ahmed", approved: true, online: true, activeOrderId: null },
-        { id: "R-102", name: "Kamal Hossain", approved: true, online: true, activeOrderId: "QB-1050" },
-        { id: "R-103", name: "Rafiq Hasan", approved: true, online: true, activeOrderId: null },
-        { id: "R-104", name: "Hasan Ali", approved: true, online: false, activeOrderId: null },
-        { id: "R-105", name: "Jamil Uddin", approved: true, online: true, activeOrderId: "QB-1046" },
-        { id: "R-106", name: "Tanim Ahmed", approved: false, online: true, activeOrderId: null }
-    ];
+const tableBody = document.getElementById("assignmentTableBody");
+const orderCount = document.getElementById("orderCount");
+const pageMessage = document.getElementById("pageMessage");
+const panel = document.getElementById("assignmentPanel");
+const panelTitle = document.getElementById("assignmentPanelTitle");
+const panelDescription = document.getElementById("assignmentPanelDescription");
+const selectedOrderId = document.getElementById("selectedOrderId");
+const selectedOrderStatus = document.getElementById("selectedOrderStatus");
+const assignmentForm = document.getElementById("assignmentForm");
+const riderSelect = document.getElementById("riderSelect");
+const riderSelectError = document.getElementById("riderSelectError");
+const feedback = document.getElementById("assignmentFeedback");
+const assignButton = document.getElementById("assignRiderButton");
+const unassignButton = document.getElementById("unassignRiderButton");
+const closePanelButton = document.getElementById("closeAssignmentPanel");
 
-    const currentRole = document.body.dataset.userRole;
-    const tableBody = document.getElementById("assignmentTableBody");
-    const panel = document.getElementById("assignmentPanel");
-    const panelTitle = document.getElementById("assignmentPanelTitle");
-    const panelDescription = document.getElementById("assignmentPanelDescription");
-    const selectedOrderId = document.getElementById("selectedOrderId");
-    const selectedOrderStatus = document.getElementById("selectedOrderStatus");
-    const riderSelect = document.getElementById("riderSelect");
-    const riderSelectError = document.getElementById("riderSelectError");
-    const feedback = document.getElementById("assignmentFeedback");
-    const assignButton = document.getElementById("assignRiderButton");
-    const unassignButton = document.getElementById("unassignRiderButton");
-    const assignmentForm = document.getElementById("assignmentForm");
-    const closePanelButton = document.getElementById("closeAssignmentPanel");
-    let selectedOrder = null;
+let orders = [];
+// The order shown in the panel, or null while the panel is closed.
+let selectedOrder = null;
 
-    const allowedStatuses = ["Accepted", "Preparing", "Ready for Pickup"];
+function makeCell(className, content) {
+  const cell = document.createElement("td");
+  cell.className = className;
+  cell.append(content);
+  return cell;
+}
 
-    function isAdmin() {
-        return currentRole === "admin";
-    }
+function showTableNote(text) {
+  const row = document.createElement("tr");
+  const cell = makeCell("rider-cell", text);
+  cell.colSpan = 5;
+  row.append(cell);
+  tableBody.replaceChildren(row);
+}
 
-    function getRiderName(riderId) {
-        const rider = riders.find(function (item) {
-            return item.id === riderId;
-        });
-        return rider ? rider.name : "Not assigned";
-    }
+function buildRow(order) {
+  const link = document.createElement("a");
+  link.href = `admin-order-administration.html?id=${order.order_id}`;
+  link.textContent = `#${order.order_id}`;
 
-    function getStatusClass(status) {
-        if (status === "Accepted") return "status-accepted";
-        if (status === "Preparing") return "status-preparing";
-        if (status === "Ready for Pickup") return "status-ready";
-        if (status === "Picked Up") return "status-picked-up";
-        return "status-cancelled";
-    }
+  const badge = document.createElement("span");
+  badge.className = `assignment-status ${statusClass(order.order_status)}`;
+  badge.textContent = order.order_status;
 
-    function renderOrders() {
-        tableBody.replaceChildren();
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "assignment-action";
+  button.textContent = order.rider_id ? "Manage" : "Assign Rider";
+  button.disabled = !BEFORE_PICKUP.includes(order.order_status);
+  button.addEventListener("click", () => openPanel(order));
 
-        orders.forEach(function (order) {
-            const row = document.createElement("tr");
-            const orderCell = document.createElement("td");
-            orderCell.className = "assignment-order-id";
-            orderCell.textContent = order.id;
+  const row = document.createElement("tr");
+  row.append(
+    makeCell("assignment-order-id", link),
+    makeCell("", order.customer_name),
+    makeCell("", badge),
+    makeCell("rider-cell", order.rider_name || "Not assigned"),
+    makeCell("", button)
+  );
+  return row;
+}
 
-            const customerCell = document.createElement("td");
-            customerCell.textContent = order.customer;
+async function loadOrders() {
+  const result = await apiRequest("/admin/orders");
+  orders = result.data;
+  orderCount.textContent = orders.length + (orders.length === 1 ? " order" : " orders");
 
-            const statusCell = document.createElement("td");
-            const statusBadge = document.createElement("span");
-            statusBadge.className = "assignment-status " + getStatusClass(order.status);
-            statusBadge.textContent = order.status;
-            statusCell.appendChild(statusBadge);
+  if (orders.length === 0) {
+    showTableNote("There are no active orders right now.");
+  } else {
+    tableBody.replaceChildren(...orders.map(buildRow));
+  }
+}
 
-            const riderCell = document.createElement("td");
-            riderCell.className = "rider-cell";
-            riderCell.textContent = getRiderName(order.riderId);
+function clearMessages() {
+  pageMessage.textContent = "";
+  riderSelectError.textContent = "";
+  feedback.textContent = "";
+  riderSelect.classList.remove("invalid");
+  riderSelect.removeAttribute("aria-invalid");
+}
 
-            const actionCell = document.createElement("td");
-            const actionButton = document.createElement("button");
-            actionButton.type = "button";
-            actionButton.className = "assignment-action";
-            actionButton.dataset.orderId = order.id;
-            actionButton.textContent = order.riderId ? "Manage" : "Assign Rider";
-            actionButton.disabled = !allowedStatuses.includes(order.status) || !isAdmin();
-            actionCell.appendChild(actionButton);
+function showSelectError(message) {
+  riderSelectError.textContent = message;
+  riderSelect.classList.add("invalid");
+  riderSelect.setAttribute("aria-invalid", "true");
+}
 
-            row.append(orderCell, customerCell, statusCell, riderCell, actionCell);
-            tableBody.appendChild(row);
-        });
+function closePanel() {
+  panel.hidden = true;
+  selectedOrder = null;
+}
 
-        document.getElementById("orderCount").textContent = orders.length + " orders";
-    }
+// Shows selectedOrder in the panel, with the riders who are free now.
+async function showPanel() {
+  const assigned = selectedOrder.rider_id !== null;
+  selectedOrderId.textContent = `#${selectedOrder.order_id}`;
+  selectedOrderStatus.textContent = selectedOrder.order_status;
+  panelTitle.textContent = assigned ? "Manage rider assignment" : "Assign a rider";
+  panelDescription.textContent = assigned
+    ? `${selectedOrder.rider_name} is assigned. Choose another available rider or remove the assignment.`
+    : "Choose an approved rider who is online and available.";
+  assignButton.textContent = assigned ? "Reassign Rider" : "Assign Rider";
+  unassignButton.hidden = !assigned;
+  panel.hidden = false;
 
-    function getEligibleRiders(order) {
-        return riders.filter(function (rider) {
-            return rider.approved
-                && rider.online
-                && (rider.activeOrderId === null || rider.activeOrderId === order.id)
-                && rider.id !== order.riderId;
-        });
-    }
+  assignButton.disabled = true;
+  unassignButton.disabled = false;
+  const riderCount = await loadRiderOptions(riderSelect);
+  assignButton.disabled = riderCount === 0;
+}
 
-    function renderRiderOptions(order) {
-        riderSelect.replaceChildren();
+async function openPanel(order) {
+  clearMessages();
+  selectedOrder = order;
 
-        const placeholder = document.createElement("option");
-        placeholder.value = "";
-        placeholder.textContent = "Choose an available rider";
-        riderSelect.appendChild(placeholder);
+  try {
+    await showPanel();
+    panel.scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (error) {
+    showSelectError(error.message);
+  }
+}
 
-        getEligibleRiders(order).forEach(function (rider) {
-            const option = document.createElement("option");
-            option.value = rider.id;
-            option.textContent = rider.name;
-            riderSelect.appendChild(option);
-        });
+// Loads the list again and shows the newest version of the order in the panel.
+async function refresh() {
+  await loadOrders();
+  selectedOrder = orders.find((order) => order.order_id === selectedOrder.order_id) || null;
 
-        if (riderSelect.options.length === 1) {
-            const option = document.createElement("option");
-            option.value = "";
-            option.textContent = "No eligible riders available";
-            option.disabled = true;
-            riderSelect.appendChild(option);
-        }
-    }
+  if (selectedOrder === null || !BEFORE_PICKUP.includes(selectedOrder.order_status)) {
+    closePanel();
+    return;
+  }
+  await showPanel();
+}
 
-    function clearMessage() {
-        riderSelectError.textContent = "";
-        feedback.textContent = "";
-        riderSelect.classList.remove("invalid");
-        riderSelect.removeAttribute("aria-invalid");
-    }
+// Runs one change. The buttons stay off until PHP answers, so a double click sends one request.
+async function change(request, successMessage) {
+  clearMessages();
+  assignButton.disabled = true;
+  unassignButton.disabled = true;
+  let errorMessage = "";
 
-    function openAssignmentPanel(order) {
-        if (!isAdmin() || !allowedStatuses.includes(order.status)) {
-            return;
-        }
+  try {
+    await request();
+  } catch (error) {
+    errorMessage = error.message;
+  }
 
-        selectedOrder = order;
-        clearMessage();
-        selectedOrderId.textContent = order.id;
-        selectedOrderStatus.textContent = order.status;
-        renderRiderOptions(order);
+  // Load again after a failure too: the order or rider may have just changed.
+  try {
+    await refresh();
+  } catch (error) {
+    errorMessage = errorMessage || error.message;
+    unassignButton.disabled = false;
+  }
 
-        const assigned = order.riderId !== null;
-        panelTitle.textContent = assigned ? "Manage rider assignment" : "Assign a rider";
-        panelDescription.textContent = assigned
-            ? "Choose another available rider or remove the current assignment."
-            : "Choose an approved rider who is online and available.";
-        assignButton.textContent = assigned ? "Reassign Rider" : "Assign Rider";
-        unassignButton.hidden = !assigned;
-        assignButton.disabled = getEligibleRiders(order).length === 0;
+  if (errorMessage === "") {
+    feedback.textContent = successMessage;
+  } else if (panel.hidden) {
+    pageMessage.textContent = errorMessage;
+  } else {
+    showSelectError(errorMessage);
+  }
+}
 
-        panel.hidden = false;
-        panel.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+assignmentForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  clearMessages();
 
-    function showSelectError(message) {
-        riderSelectError.textContent = message;
-        riderSelect.classList.add("invalid");
-        riderSelect.setAttribute("aria-invalid", "true");
-        riderSelect.focus();
-    }
+  if (riderSelect.value === "") {
+    showSelectError("Please select an available rider.");
+    riderSelect.focus();
+    return;
+  }
 
-    assignmentForm.addEventListener("submit", function (event) {
-        event.preventDefault();
-        clearMessage();
-
-        if (!isAdmin()) {
-            feedback.textContent = "Only administrators can assign riders.";
-            return;
-        }
-
-        if (!selectedOrder || !allowedStatuses.includes(selectedOrder.status)) {
-            feedback.textContent = "Rider assignment is not available after pickup.";
-            return;
-        }
-
-        const riderId = riderSelect.value;
-        if (!riderId) {
-            showSelectError("Please select an available rider.");
-            return;
-        }
-
-        const rider = riders.find(function (item) {
-            return item.id === riderId;
-        });
-
-        if (!rider || !rider.approved || !rider.online) {
-            showSelectError("This rider is not approved and available for assignment.");
-            return;
-        }
-
-        if (rider.activeOrderId !== null) {
-            showSelectError("This rider is already handling an active delivery.");
-            return;
-        }
-
-        if (selectedOrder.riderId === rider.id) {
-            showSelectError("This rider is already assigned to this order.");
-            return;
-        }
-
-        const oldRider = riders.find(function (item) {
-            return item.id === selectedOrder.riderId;
-        });
-
-        if (oldRider) {
-            oldRider.activeOrderId = null;
-        }
-
-        rider.activeOrderId = selectedOrder.id;
-        selectedOrder.riderId = rider.id;
-
-        feedback.textContent = oldRider
-            ? "Rider assignment updated successfully."
-            : "Rider assigned successfully.";
-
-        renderOrders();
-        renderRiderOptions(selectedOrder);
-        unassignButton.hidden = false;
-        assignButton.textContent = "Reassign Rider";
-        assignButton.disabled = getEligibleRiders(selectedOrder).length === 0;
-    });
-
-    unassignButton.addEventListener("click", function () {
-        clearMessage();
-
-        if (!isAdmin() || !selectedOrder || !allowedStatuses.includes(selectedOrder.status)) {
-            feedback.textContent = "This order cannot be unassigned after pickup.";
-            return;
-        }
-
-        if (!selectedOrder.riderId) {
-            feedback.textContent = "There is no rider assigned to this order.";
-            return;
-        }
-
-        const rider = riders.find(function (item) {
-            return item.id === selectedOrder.riderId;
-        });
-
-        if (rider) {
-            rider.activeOrderId = null;
-        }
-
-        selectedOrder.riderId = null;
-        feedback.textContent = "Rider has been unassigned. The rider is now available.";
-        renderOrders();
-        renderRiderOptions(selectedOrder);
-        panelTitle.textContent = "Assign a rider";
-        panelDescription.textContent = "Choose an approved rider who is online and available.";
-        assignButton.textContent = "Assign Rider";
-        assignButton.disabled = getEligibleRiders(selectedOrder).length === 0;
-        unassignButton.hidden = true;
-    });
-
-    tableBody.addEventListener("click", function (event) {
-        const button = event.target.closest("button[data-order-id]");
-        if (!button) return;
-
-        const order = orders.find(function (item) {
-            return item.id === button.dataset.orderId;
-        });
-
-        if (order) {
-            openAssignmentPanel(order);
-        }
-    });
-
-    closePanelButton.addEventListener("click", function () {
-        panel.hidden = true;
-        selectedOrder = null;
-    });
-
-    riderSelect.addEventListener("change", clearMessage);
-
-    if (!isAdmin()) {
-        panel.hidden = true;
-    }
-
-    renderOrders();
+  const { order_id: orderId, rider_id: oldRiderId } = selectedOrder;
+  const riderId = riderSelect.value;
+  change(
+    () => assignRider(orderId, riderId),
+    oldRiderId ? "Rider assignment updated successfully." : "Rider assigned successfully."
+  );
 });
+
+unassignButton.addEventListener("click", () => {
+  const assignmentId = selectedOrder.assignment_id;
+  change(() => unassignRider(assignmentId), "Rider has been unassigned. The rider is now available.");
+});
+
+riderSelect.addEventListener("change", clearMessages);
+closePanelButton.addEventListener("click", closePanel);
+
+async function start() {
+  showTableNote("Loading orders…");
+
+  try {
+    await requireRole("Administrator");
+    await loadOrders();
+  } catch (error) {
+    tableBody.replaceChildren();
+    pageMessage.textContent = error.message;
+  }
+}
+
+start();

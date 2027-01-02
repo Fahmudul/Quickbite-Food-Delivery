@@ -8,9 +8,9 @@
     <link rel="stylesheet" href="../../assets/css/layout.css">
     <link rel="stylesheet" href="../../assets/css/pages/admin-orders-rider-assignment.css">
     <script src="../../assets/js/core/navigation.js" defer></script>
-    <script src="../../assets/js/pages/admin-orders-rider-assignment.js" defer></script>
+    <script type="module" src="../../assets/js/pages/admin-orders-rider-assignment.js"></script>
 </head>
-<body data-user-role="admin">
+<body>
     <div class="admin-layout">
         <aside class="sidebar">
             <a class="sidebar-brand" href="../admin/admin-dashboard.html">QuickBite</a>
@@ -30,8 +30,10 @@
                         <h2 id="orderListTitle">Active orders</h2>
                         <p>Select an order to assign, reassign or unassign a rider.</p>
                     </div>
-                    <span class="order-count" id="orderCount">3 orders</span>
+                    <span class="order-count" id="orderCount">0 orders</span>
                 </div>
+
+                <p class="assignment-error" id="pageMessage" role="alert"></p>
 
                 <div class="assignment-table-wrap">
                     <table class="assignment-table">
@@ -61,8 +63,8 @@
 
                 <div class="selected-order-info">
                     <span>Selected order</span>
-                    <strong id="selectedOrderId">QB-1048</strong>
-                    <span class="selected-order-status" id="selectedOrderStatus">Accepted</span>
+                    <strong id="selectedOrderId"></strong>
+                    <span class="selected-order-status" id="selectedOrderStatus"></span>
                 </div>
 
                 <form id="assignmentForm" novalidate>

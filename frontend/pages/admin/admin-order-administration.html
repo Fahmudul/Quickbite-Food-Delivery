@@ -8,10 +8,9 @@
     <link rel="stylesheet" href="../../assets/css/layout.css">
     <link rel="stylesheet" href="../../assets/css/pages/admin-order-administration.css">
     <script src="../../assets/js/core/navigation.js" defer></script>
-    <script src="../../assets/js/pages/admin-order-administration.js" defer></script>
-    <script src="../../assets/js/pages/admin-order-rider-controls.js" defer></script>
+    <script type="module" src="../../assets/js/pages/admin-order-administration.js"></script>
 </head>
-<body data-user-role="admin">
+<body>
     <div class="admin-layout">
         <aside class="sidebar">
             <a class="sidebar-brand" href="../admin/admin-dashboard.html">QuickBite</a>
@@ -26,41 +25,43 @@
                 <p class="page-subtitle">Review order details, manage its rider assignment and cancel the order if needed.</p>
             </header>
 
-            <div class="admin-order-grid">
+            <p class="admin-error" id="pageMessage" role="alert"></p>
+
+            <div class="admin-order-grid" id="orderGrid" hidden>
                 <section class="card admin-order-card" aria-labelledby="adminOrderTitle">
                     <div class="admin-order-heading">
                         <div>
-                            <h2 id="adminOrderTitle">Order #QB-1048</h2>
-                            <span class="admin-status status-preparing" id="adminOrderStatus">Preparing</span>
+                            <h2 id="adminOrderTitle">Order</h2>
+                            <span class="admin-status" id="adminOrderStatus"></span>
                         </div>
                     </div>
 
                     <div class="admin-order-details">
                         <div class="admin-detail-row">
                             <span>Customer</span>
-                            <strong>Rahim Ahmed</strong>
+                            <strong id="adminCustomerName"></strong>
                         </div>
                         <div class="admin-detail-row">
                             <span>Restaurant</span>
-                            <strong>Urban Bites</strong>
+                            <strong id="adminRestaurantName"></strong>
                         </div>
                         <div class="admin-detail-row">
                             <span>Payment</span>
-                            <strong id="adminPaymentMethod">Prepaid</strong>
+                            <strong id="adminPaymentMethod"></strong>
                         </div>
                         <div class="admin-detail-row">
                             <span>Total</span>
-                            <strong>৳540</strong>
+                            <strong id="adminOrderTotal"></strong>
                         </div>
                         <div class="admin-detail-row admin-rider-row">
                             <span>Assigned rider</span>
-                            <strong id="assignedRiderName">Kamal Hossain</strong>
+                            <strong id="assignedRiderName"></strong>
                         </div>
                     </div>
 
                     <div class="admin-items-box">
                         <strong>Order items</strong>
-                        <p>Chicken Burger × 1, French Fries × 1, Soft Drink × 1</p>
+                        <p id="adminOrderItems"></p>
                     </div>
 
                     <!-- Rider assignment: QB-DEV-030 (merged from ADMIN-09-orders-administration.html) -->
@@ -74,7 +75,7 @@
                             </select>
                             <small class="admin-rider-error" id="adminRiderError" role="alert"></small>
                             <div class="admin-rider-actions">
-                                <button class="btn btn-primary" type="submit" id="adminAssignButton">Reassign Rider</button>
+                                <button class="btn btn-primary" type="submit" id="adminAssignButton">Assign Rider</button>
                                 <button class="btn btn-secondary" type="button" id="adminUnassignButton">Unassign Rider</button>
                             </div>
                             <p class="admin-rider-feedback" id="adminRiderFeedback" role="status" aria-live="polite"></p>
@@ -86,14 +87,14 @@
                         <label class="form-label" for="cancellationReason">Cancellation reason</label>
                         <textarea class="form-input admin-reason-input" id="cancellationReason"
                             rows="3" maxlength="300" placeholder="Enter the reason for cancelling this order"
-                            aria-describedby="reasonError" required></textarea>
+                            aria-describedby="reasonError" required disabled></textarea>
                         <small class="admin-error" id="reasonError" role="alert"></small>
                         <div class="admin-actions">
-                            <button class="btn btn-secondary" type="button" id="cancelAdminOrderButton">
+                            <button class="btn btn-secondary" type="button" id="cancelAdminOrderButton" disabled>
                                 Cancel Order
                             </button>
                         </div>
-                        <p class="admin-feedback" id="adminFeedback" role="status" aria-live="polite"></p>
+                        <p class="admin-feedback" id="adminFeedback" role="status" aria-live="polite">Order cancellation is not connected yet.</p>
                     </div>
                 </section>
 
