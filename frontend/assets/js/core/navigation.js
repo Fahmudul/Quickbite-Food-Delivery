@@ -8,7 +8,7 @@
  * Usage in a page:
  *   Customer header: <nav class="customer-nav" data-qb-nav="customer"></nav>
  *   Role sidebar:    <nav class="sidebar-nav" data-qb-nav="admin"></nav>
- *                    (roles: admin, manager, rider)
+ *                    (roles: admin, manager, rider, auditor)
  *   Then load this script at the end of <body>.
  *
  * All pages live in frontend/pages/<role>/, so links are relative to that folder.
@@ -63,6 +63,13 @@ var QB_NAV_LINKS = {
       pages: ["admin-delivery-problem-resolution"] },
     { id: "refunds", text: "Refunds", href: "../admin/admin-refunds.html", pages: ["admin-refunds", "admin-refund-review"] },
     { id: "analytics", text: "Analytics", href: "../admin/admin-analytics-dashboard.html", pages: ["admin-analytics-dashboard"] },
+    { id: "account-profile", text: "Account Profile", href: "../auth/profile.html", pages: ["profile"] }
+  ],
+  auditor: [
+    { id: "dashboard", text: "Dashboard", href: "../auditor/auditor-dashboard.html", pages: ["auditor-dashboard"] },
+    { id: "audit-schedules", text: "Audit Schedules", href: "../auditor/auditor-schedules.html",
+      pages: ["auditor-schedules", "auditor-schedule-form", "auditor-audit-details"] },
+    { id: "restaurant-audit-history", text: "Restaurant Audit History", href: null },
     { id: "account-profile", text: "Account Profile", href: "../auth/profile.html", pages: ["profile"] }
   ]
 };

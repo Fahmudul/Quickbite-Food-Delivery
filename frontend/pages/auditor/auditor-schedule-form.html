@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Schedule Form | Auditor | QuickBite</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components/role-page.css">
+  <link rel="stylesheet" href="../../assets/css/pages/auditor.css">
+  <script src="../../assets/js/core/navigation.js" defer></script>
+  <script type="module" src="../../assets/js/pages/auditor-schedule-form.js"></script>
+</head>
+<body>
+  <div class="layout admin-layout">
+    <aside class="sidebar">
+      <a class="sidebar-brand" href="auditor-dashboard.html">QuickBite</a>
+      <p class="sidebar-role">Auditor</p>
+      <nav class="sidebar-nav" aria-label="Auditor navigation" data-qb-nav="auditor"></nav>
+      <a class="sidebar-logout" href="../auth/login.html">Logout</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-heading">
+        <h1>Audit schedule form</h1>
+        <p>Create a new audit schedule or update one that is still Scheduled.</p>
+      </div>
+
+      <div class="two-column schedule-layout">
+        <section class="card" aria-labelledby="formHeading">
+          <h2 id="formHeading">Schedule information</h2>
+
+          <form id="scheduleForm" novalidate>
+            <fieldset id="formFields" disabled>
+              <div class="field" id="titleField">
+                <label for="title">Title</label>
+                <input type="text" id="title" name="title" maxlength="150" required
+                       placeholder="Kitchen hygiene check" aria-describedby="titleError">
+              </div>
+              <p class="error-text" id="titleError"></p>
+
+              <div class="field" id="audit_typeField">
+                <label for="audit_type">Audit type</label>
+                <select id="audit_type" name="audit_type" required aria-describedby="audit_typeError">
+                  <option value="">Choose an audit type</option>
+                  <option value="Hygiene &amp; Food Safety">Hygiene &amp; Food Safety</option>
+                  <option value="Menu &amp; Pricing">Menu &amp; Pricing</option>
+                  <option value="Service Quality">Service Quality</option>
+                  <option value="Documents &amp; Compliance">Documents &amp; Compliance</option>
+                </select>
+              </div>
+              <p class="error-text" id="audit_typeError"></p>
+
+              <div class="field" id="restaurant_idField">
+                <label for="restaurant_id">Restaurant</label>
+                <select id="restaurant_id" name="restaurant_id" required aria-describedby="restaurant_idError">
+                  <option value="">Choose an approved restaurant</option>
+                </select>
+              </div>
+              <p class="error-text" id="restaurant_idError"></p>
+
+              <div class="field" id="scheduled_atField">
+                <label for="scheduled_at">Date and time</label>
+                <input type="datetime-local" id="scheduled_at" name="scheduled_at" required
+                       aria-describedby="scheduled_atError">
+              </div>
+              <p class="error-text" id="scheduled_atError"></p>
+
+              <div class="field" id="notesField">
+                <label for="notes">Notes (optional)</label>
+                <textarea id="notes" name="notes" rows="2" maxlength="2000"
+                          placeholder="Anything to check during the visit" aria-describedby="notesError"></textarea>
+              </div>
+              <p class="error-text" id="notesError"></p>
+
+              <div class="button-row">
+                <button type="submit" class="btn-primary" id="saveButton">Save schedule</button>
+                <a class="btn-secondary" href="auditor-schedules.html">Cancel</a>
+              </div>
+            </fieldset>
+          </form>
+
+          <div class="message-box" id="formMessage" role="alert" hidden></div>
+        </section>
+
+        <aside class="card side-card" aria-labelledby="rulesHeading">
+          <h2 id="rulesHeading">Schedule rules</h2>
+          <ul class="rule-list">
+            <li>Only approved restaurants appear in the restaurant list.</li>
+            <li>The date and time must be in the future.</li>
+            <li>Audit types: Hygiene &amp; Food Safety, Menu &amp; Pricing, Service Quality, Documents &amp; Compliance.</li>
+            <li>Completed and Cancelled audits are locked and cannot be edited.</li>
+          </ul>
+        </aside>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
