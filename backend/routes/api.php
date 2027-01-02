@@ -27,6 +27,7 @@ require_once __DIR__ . '/../controllers/AuthController.php';
 
 // ---------- Controllers: Fahmudul ----------
 require_once __DIR__ . '/../controllers/AddressController.php';
+require_once __DIR__ . '/../controllers/RestaurantBrowseController.php';
 // ---------- end Fahmudul ----------
 
 return [
@@ -62,5 +63,7 @@ return [
     'POST /api/addresses' => [AddressController::class, 'store'],
     'PUT /api/addresses' => [AddressController::class, 'update'],
     'DELETE /api/addresses' => [AddressController::class, 'destroy'],
+    'GET /api/restaurants' => [RestaurantBrowseController::class, 'index'],
+    'GET /api/restaurants/menu' => [RestaurantBrowseController::class, 'menu'],
     // ---------- end Fahmudul ----------
 ];

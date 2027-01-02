@@ -62,7 +62,12 @@ body {
   align-items: center;
   justify-content: center;
   color: #94a3b8;
-  font-size: 13px;
+  font-size: 44px;
+  font-weight: 700;
+}
+
+.restaurant-header[hidden] {
+  display: none;
 }
 
 .restaurant-header-info {
@@ -92,6 +97,22 @@ body {
   border-radius: 999px;
   background-color: #dcfce7;
   color: #15803d;
+}
+
+.restaurant-header-text {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.restaurant-header-text:empty {
+  display: none;
+}
+
+.menu-category {
+  font-size: 15px;
+  color: var(--muted);
+  margin: 8px 0 0;
 }
 
 .section-title {

@@ -105,7 +105,8 @@ body {
   align-items: center;
   justify-content: center;
   color: #94a3b8;
-  font-size: 13px;
+  font-size: 44px;
+  font-weight: 700;
 }
 
 .restaurant-info {
@@ -149,8 +150,13 @@ body {
   border-radius: 14px;
 }
 
-.restaurant-card.is-closed {
-  cursor: not-allowed;
+.restaurant-card:hover {
+  border-color: var(--primary);
+  text-decoration: none;
+}
+
+.restaurant-card.is-closed .restaurant-image {
+  opacity: 0.5;
 }
 
 .status-badge-closed {
