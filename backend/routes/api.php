@@ -39,6 +39,7 @@ return [
     'PUT /api/audits' => [AuditScheduleController::class, 'update'],
     'DELETE /api/audits' => [AuditScheduleController::class, 'destroy'],
     'GET /api/audits/restaurants' => [AuditScheduleController::class, 'restaurants'],
+    'GET /api/audits/history' => [AuditScheduleController::class, 'history'],
     'POST /api/audits/complete' => [AuditScheduleController::class, 'complete'],
     'POST /api/audits/cancel' => [AuditScheduleController::class, 'cancel'],
     // ---------- end Yusha ----------

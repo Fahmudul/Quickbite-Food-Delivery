@@ -69,7 +69,8 @@ var QB_NAV_LINKS = {
     { id: "dashboard", text: "Dashboard", href: "../auditor/auditor-dashboard.html", pages: ["auditor-dashboard"] },
     { id: "audit-schedules", text: "Audit Schedules", href: "../auditor/auditor-schedules.html",
       pages: ["auditor-schedules", "auditor-schedule-form", "auditor-audit-details"] },
-    { id: "restaurant-audit-history", text: "Restaurant Audit History", href: null },
+    { id: "restaurant-audit-history", text: "Restaurant Audit History", href: "../auditor/auditor-restaurant-history.html",
+      pages: ["auditor-restaurant-history"] },
     { id: "account-profile", text: "Account Profile", href: "../auth/profile.html", pages: ["profile"] }
   ]
 };

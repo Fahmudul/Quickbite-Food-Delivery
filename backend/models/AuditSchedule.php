@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Model: audit schedules (SRS FR-34 to FR-38, BR-16 to BR-18).
+// Model: audit schedules (SRS FR-34 to FR-39, BR-16 to BR-18).
 // All SQL and rules for audits live here. No JSON, no HTML.
 //
 // Every query includes auditor_user_id = ?, so an auditor only sees and changes
@@ -170,21 +170,60 @@ final class AuditSchedule
         }
     }
 
-    // Approved restaurants for the restaurant dropdown (BR-16).
-    public static function approvedRestaurants(): array
+    // Approved restaurants (BR-16), each with this auditor's last result and
+    // next Scheduled audit (FR-39). Also fills the restaurant dropdowns.
+    //   last_result, last_completed_at: the most recently completed audit, or null
+    //   next_audit_at: the soonest audit that is still Scheduled, or null
+    public static function approvedRestaurants(int $auditorId): array
     {
-        $rows = Database::connection()->query(
-            "SELECT restaurant_id, name
-             FROM restaurants
-             WHERE approval_status = 'Approved'
-             ORDER BY name ASC"
-        )->fetchAll();
+        $statement = Database::connection()->prepare(
+            "SELECT r.restaurant_id, r.name,
+                    (SELECT a.audit_result FROM audit_schedules a
+                     WHERE a.restaurant_id = r.restaurant_id AND a.auditor_user_id = ? AND a.audit_status = 'Completed'
+                     ORDER BY a.completed_at DESC, a.audit_id DESC LIMIT 1) AS last_result,
+                    (SELECT MAX(a.completed_at) FROM audit_schedules a
+                     WHERE a.restaurant_id = r.restaurant_id AND a.auditor_user_id = ? AND a.audit_status = 'Completed') AS last_completed_at,
+                    (SELECT MIN(a.scheduled_at) FROM audit_schedules a
+                     WHERE a.restaurant_id = r.restaurant_id AND a.auditor_user_id = ? AND a.audit_status = 'Scheduled') AS next_audit_at
+             FROM restaurants r
+             WHERE r.approval_status = 'Approved'
+             ORDER BY r.name ASC"
+        );
+        $statement->execute([$auditorId, $auditorId, $auditorId]);
+        $rows = $statement->fetchAll();
 
         foreach ($rows as &$row) {
             $row['restaurant_id'] = (int) $row['restaurant_id'];
         }
 
         return $rows;
+    }
+
+    // One approved restaurant and all of this auditor's audits for it, newest
+    // first (FR-39). Read-only. 404 if the restaurant is missing or not approved.
+    public static function historyForRestaurant(int $restaurantId, int $auditorId): array
+    {
+        $statement = Database::connection()->prepare(
+            "SELECT restaurant_id, name FROM restaurants WHERE restaurant_id = ? AND approval_status = 'Approved'"
+        );
+        $statement->execute([$restaurantId]);
+        $restaurant = $statement->fetch();
+
+        if ($restaurant === false) {
+            throw new HttpError(404, 'Restaurant not found.');
+        }
+        $restaurant['restaurant_id'] = (int) $restaurant['restaurant_id'];
+
+        $statement = Database::connection()->prepare(
+            self::SELECT_AUDIT . ' WHERE a.restaurant_id = ? AND a.auditor_user_id = ?
+             ORDER BY a.scheduled_at DESC, a.audit_id DESC'
+        );
+        $statement->execute([$restaurantId, $auditorId]);
+
+        return [
+            'restaurant' => $restaurant,
+            'audits' => array_map([self::class, 'castTypes'], $statement->fetchAll()),
+        ];
     }
 
     // 404 if the audit is not this auditor's, 409 if it is no longer Scheduled.

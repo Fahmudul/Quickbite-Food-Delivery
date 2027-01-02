@@ -248,6 +248,34 @@
   display: none;
 }
 
+/* ---------- AUD-05 restaurant audit history ---------- */
+
+.restaurant-grid {
+  grid-template-columns: 290fr 250fr 280fr 228fr;
+}
+
+.history-grid {
+  grid-template-columns: 270fr 210fr 130fr 150fr 288fr;
+}
+
+.history-table {
+  margin-top: 20px;
+}
+
+.history-table[hidden] {
+  display: none;
+}
+
+.cell-date {
+  font-size: 14px;
+  color: #1f2937;
+}
+
+.history-note {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- small screens (SRS NFR-05) ---------- */
 
 @media (max-width: 1000px) {

@@ -99,11 +99,22 @@ class AuditScheduleController
         ]);
     }
 
-    // GET /api/audits/restaurants   approved restaurants for the dropdown
+    // GET /api/audits/restaurants   approved restaurants with last result and next audit
     public function restaurants(): void
     {
-        Auth::requireRole('Auditor');
+        $user = Auth::requireRole('Auditor');
 
-        JsonResponse::send(['success' => true, 'data' => AuditSchedule::approvedRestaurants()]);
+        JsonResponse::send(['success' => true, 'data' => AuditSchedule::approvedRestaurants($user['user_id'])]);
+    }
+
+    // GET /api/audits/history?restaurant_id=2   one restaurant's audits (read-only)
+    public function history(): void
+    {
+        $user = Auth::requireRole('Auditor');
+
+        JsonResponse::send([
+            'success' => true,
+            'data' => AuditSchedule::historyForRestaurant(Request::queryInt('restaurant_id'), $user['user_id']),
+        ]);
     }
 }

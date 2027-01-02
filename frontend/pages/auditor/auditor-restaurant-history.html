@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant Audit History | Auditor | QuickBite</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components/role-page.css">
+  <link rel="stylesheet" href="../../assets/css/pages/auditor.css">
+  <script src="../../assets/js/core/navigation.js" defer></script>
+  <script type="module" src="../../assets/js/pages/auditor-restaurant-history.js"></script>
+</head>
+<body>
+  <div class="layout admin-layout">
+    <aside class="sidebar">
+      <a class="sidebar-brand" href="auditor-dashboard.html">QuickBite</a>
+      <p class="sidebar-role">Auditor</p>
+      <nav class="sidebar-nav" aria-label="Auditor navigation" data-qb-nav="auditor"></nav>
+      <a class="sidebar-logout" href="../auth/login.html">Logout</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-heading">
+        <h1>Restaurant audit history</h1>
+        <p>Review the past and upcoming audits of approved restaurants.</p>
+      </div>
+
+      <div class="message-box" id="pageMessage" role="alert" hidden></div>
+
+      <section class="card audit-table" aria-labelledby="restaurantsHeading">
+        <h2 id="restaurantsHeading">Approved restaurants</h2>
+        <div class="table-head restaurant-grid">
+          <span>Restaurant</span>
+          <span>Last audit result</span>
+          <span>Next scheduled audit</span>
+          <span>Actions</span>
+        </div>
+        <div id="restaurantRows"></div>
+        <p class="empty-message" id="restaurantStatus" role="status">Loading restaurants…</p>
+      </section>
+
+      <section class="card audit-table history-table" id="historySection" aria-labelledby="historyHeading" hidden>
+        <h2 id="historyHeading"></h2>
+        <div class="table-head history-grid">
+          <span>Audit</span>
+          <span>Date and time</span>
+          <span>Status</span>
+          <span>Result</span>
+          <span>Remarks or reason</span>
+        </div>
+        <div id="historyRows"></div>
+        <p class="empty-message" id="historyStatus" role="status"></p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
