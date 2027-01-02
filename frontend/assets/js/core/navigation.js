@@ -74,11 +74,24 @@ function qbCurrentPageName() {
   return decodeURIComponent(file).replace(/\.html$/, "");
 }
 
+// Logout (QB-DEV-004): ask first, end the session in PHP, then open the login page.
+// This file is a plain script, so it loads api.js with import() when needed.
 function qbConfirmLogout(event) {
-  var sure = confirm("Are you sure you want to log out?");
-  if (!sure) {
-    event.preventDefault();
+  event.preventDefault();
+  if (!confirm("Are you sure you want to log out?")) {
+    return;
   }
+  var loginPage = event.currentTarget.href;
+  import("./api.js")
+    .then(function (api) {
+      return api.apiRequest("/auth/logout", { method: "POST" });
+    })
+    .catch(function () {
+      // Already logged out or the server is unreachable: go to the login page anyway.
+    })
+    .then(function () {
+      window.location.href = loginPage;
+    });
 }
 
 function qbBuildNav(nav) {

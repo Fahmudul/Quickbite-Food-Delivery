@@ -1,86 +1,70 @@
+// AUTH-01 Login (QB-DEV-004, FR-04).
+// The page checks the fields only to help the user; PHP checks the password,
+// the account status and the application status (FR-02).
+import { apiRequest } from "../core/api.js";
 
-document.addEventListener("DOMContentLoaded", function () {
+// Where each role goes after logging in (SRS 2.1: each role has its own dashboard).
+const ROLE_HOME = {
+  Customer: "../customer/restaurant-discovery.html",
+  "Restaurant Manager": "../restaurant/manager-dashboard.html",
+  "Delivery Rider": "../rider/rider-dashboard.html",
+  Administrator: "../admin/admin-dashboard.html",
+  Auditor: "../auditor/auditor-dashboard.html",
+};
 
-  var loginForm = document.getElementById("loginForm");
-  var emailInput = document.getElementById("email");
-  var passwordInput = document.getElementById("password");
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  var emailError = document.getElementById("emailError");
-  var passwordError = document.getElementById("passwordError");
-  var formError = document.getElementById("formError");
+const loginForm = document.getElementById("loginForm");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const loginButton = document.getElementById("loginBtn");
+const emailError = document.getElementById("emailError");
+const passwordError = document.getElementById("passwordError");
+const formError = document.getElementById("formError");
 
+function clearErrors() {
+  emailError.textContent = "";
+  passwordError.textContent = "";
+  formError.textContent = "";
+}
 
-  var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearErrors();
 
-  loginForm.addEventListener("submit", function (event) {
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  let isValid = true;
 
-    event.preventDefault();
+  if (email === "") {
+    emailError.textContent = "Email is required.";
+    isValid = false;
+  } else if (!EMAIL_PATTERN.test(email)) {
+    emailError.textContent = "Enter a valid email address.";
+    isValid = false;
+  }
 
+  if (password === "") {
+    passwordError.textContent = "Password is required.";
+    isValid = false;
+  }
 
-    emailError.textContent = "";
-    passwordError.textContent = "";
-    formError.textContent = "";
+  if (!isValid) {
+    return;
+  }
 
-    var isValid = true;
-    var email = emailInput.value.trim();
-    var password = passwordInput.value;
+  // Disabled while waiting, so a double click sends one login.
+  loginButton.disabled = true;
 
-
-    if (email === "") {
-      emailError.textContent = "Email is required.";
-      isValid = false;
-    } else if (!emailPattern.test(email)) {
-      emailError.textContent = "Enter a valid email address.";
-      isValid = false;
-    }
-
-    if (password === "") {
-      passwordError.textContent = "Password is required.";
-      isValid = false;
-    }
-
-
-    if (!isValid) {
-      return;
-    }
-
-
-    var users = JSON.parse(localStorage.getItem("quickbite_users")) || [];
-
-    var matchedUser = null;
-    for (var i = 0; i < users.length; i++) {
-      if (users[i].email.toLowerCase() === email.toLowerCase() && users[i].password === password) {
-        matchedUser = users[i];
-        break;
-      }
-    }
-
-    // Integration (QB-DEV-009): restaurant managers apply first and log in here.
-    // Only an Approved application opens the Restaurant Manager pages (FR-02, BR-02).
-    if (!matchedUser && typeof qbFindApplicationByEmail === "function") {
-      var application = qbFindApplicationByEmail(email);
-
-      if (application && application.password === password) {
-        if (application.status === "Approved") {
-          localStorage.setItem("quickbite_loggedInManager", application.email.toLowerCase());
-          window.location.href = "../restaurant/manager-dashboard.html";
-        } else if (application.status === "Rejected") {
-          formError.textContent = "Your restaurant application was rejected. Reason: " + application.rejectionReason;
-        } else {
-          formError.textContent = "Your restaurant application for " + application.restaurantName +
-            " is still Pending. You can log in after an administrator approves it.";
-        }
-        return;
-      }
-    }
-
-    if (!matchedUser) {
-      formError.textContent = "Invalid email or password.";
-      return;
-    }
-
-    localStorage.setItem("quickbite_loggedInUser", email);
-
-    window.location.href = "../customer/restaurant-discovery.html";
-  });
+  try {
+    const result = await apiRequest("/auth/login", { method: "POST", body: { email, password } });
+    const home = ROLE_HOME[result.data.user.role];
+    window.location.href = home || "../../index.html";
+  } catch (error) {
+    // 401 wrong email or password, 403 disabled or Pending/Rejected application.
+    emailError.textContent = error.errors.email || "";
+    passwordError.textContent = error.errors.password || "";
+    formError.textContent = error.message;
+    loginButton.disabled = false;
+  }
 });

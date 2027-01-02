@@ -15,6 +15,7 @@ require_once __DIR__ . '/../controllers/SessionController.php';
 // ---------- end Yusha ----------
 
 // ---------- Controllers: Raiyan ----------
+require_once __DIR__ . '/../controllers/AuthController.php';
 // ---------- end Raiyan ----------
 
 // ---------- Controllers: Ehatesam ----------
@@ -35,6 +36,9 @@ return [
     // ---------- end Yusha ----------
 
     // ---------- Routes: Raiyan (Restaurant Manager, login) ----------
+    'POST /api/auth/register' => [AuthController::class, 'register'],
+    'POST /api/auth/login' => [AuthController::class, 'login'],
+    'POST /api/auth/logout' => [AuthController::class, 'logout'],
     // ---------- end Raiyan ----------
 
     // ---------- Routes: Ehatesam (Delivery Rider, account, password reset) ----------

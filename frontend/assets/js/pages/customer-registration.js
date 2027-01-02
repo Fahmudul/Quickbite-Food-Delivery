@@ -1,99 +1,104 @@
-document.addEventListener("DOMContentLoaded", function () {
+// AUTH-02 Customer registration (QB-DEV-004, FR-01).
+// The page checks the fields only to help the user; PHP checks them again
+// and is the one that decides (the account is always a Customer).
+import { apiRequest } from "../core/api.js";
 
-  var signupForm = document.getElementById("signupForm");
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_PATTERN = /^01[0-9]{9}$/;
 
-  var fullNameInput = document.getElementById("fullName");
-  var emailInput = document.getElementById("email");
-  var phoneInput = document.getElementById("phone");
-  var passwordInput = document.getElementById("password");
-  var confirmPasswordInput = document.getElementById("confirmPassword");
+const signupForm = document.getElementById("signupForm");
+const signupButton = document.getElementById("signupBtn");
+const formError = document.getElementById("formError");
 
-  var fullNameError = document.getElementById("fullNameError");
-  var emailError = document.getElementById("emailError");
-  var phoneError = document.getElementById("phoneError");
-  var passwordError = document.getElementById("passwordError");
-  var confirmPasswordError = document.getElementById("confirmPasswordError");
-  var formError = document.getElementById("formError");
+// API field name => [input id, error element id]
+const FIELDS = {
+  full_name: ["fullName", "fullNameError"],
+  email: ["email", "emailError"],
+  phone: ["phone", "phoneError"],
+  password: ["password", "passwordError"],
+  confirm_password: ["confirmPassword", "confirmPasswordError"],
+};
 
-  var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  var phonePattern = /^01[0-9]{9}$/;
+function value(id) {
+  return document.getElementById(id).value;
+}
 
-  signupForm.addEventListener("submit", function (event) {
-    event.preventDefault();
-
-    fullNameError.textContent = "";
-    emailError.textContent = "";
-    phoneError.textContent = "";
-    passwordError.textContent = "";
-    confirmPasswordError.textContent = "";
-    formError.textContent = "";
-
-    var isValid = true;
-
-    var fullName = fullNameInput.value.trim();
-    var email = emailInput.value.trim();
-    var phone = phoneInput.value.trim();
-    var password = passwordInput.value;
-    var confirmPassword = confirmPasswordInput.value;
-
-    if (fullName === "") {
-      fullNameError.textContent = "Full name is required.";
-      isValid = false;
+function showErrors(errors) {
+  for (const [name, text] of Object.entries(errors)) {
+    if (FIELDS[name]) {
+      document.getElementById(FIELDS[name][1]).textContent = text;
     }
+  }
+}
 
-    if (email === "") {
-      emailError.textContent = "Email is required.";
-      isValid = false;
-    } else if (!emailPattern.test(email)) {
-      emailError.textContent = "Enter a valid email address.";
-      isValid = false;
-    }
+function clearErrors() {
+  for (const [, errorId] of Object.values(FIELDS)) {
+    document.getElementById(errorId).textContent = "";
+  }
+  formError.textContent = "";
+}
 
-    if (phone === "") {
-      phoneError.textContent = "Phone number is required.";
-      isValid = false;
-    } else if (!phonePattern.test(phone)) {
-      phoneError.textContent = "Enter an 11-digit number starting with 01.";
-      isValid = false;
-    }
+function checkInBrowser(data) {
+  const errors = {};
 
-    if (password === "") {
-      passwordError.textContent = "Password is required.";
-      isValid = false;
-    } else if (password.length < 6) {
-      passwordError.textContent = "Password must be at least 6 characters.";
-      isValid = false;
-    }
+  if (data.full_name === "") {
+    errors.full_name = "Full name is required.";
+  }
 
-    if (confirmPassword === "") {
-      confirmPasswordError.textContent = "Please confirm your password.";
-      isValid = false;
-    } else if (confirmPassword !== password) {
-      confirmPasswordError.textContent = "Passwords do not match.";
-      isValid = false;
-    }
+  if (data.email === "") {
+    errors.email = "Email is required.";
+  } else if (!EMAIL_PATTERN.test(data.email)) {
+    errors.email = "Enter a valid email address.";
+  }
 
-    if (!isValid) {
-      return;
-    }
+  if (data.phone === "") {
+    errors.phone = "Phone number is required.";
+  } else if (!PHONE_PATTERN.test(data.phone)) {
+    errors.phone = "Enter an 11-digit number starting with 01.";
+  }
 
-    var users = JSON.parse(localStorage.getItem("quickbite_users")) || [];
+  if (data.password === "") {
+    errors.password = "Password is required.";
+  } else if (data.password.length < 6) {
+    errors.password = "Password must be at least 6 characters.";
+  }
 
-    for (var i = 0; i < users.length; i++) {
-      if (users[i].email.toLowerCase() === email.toLowerCase()) {
-        formError.textContent = "An account with this email already exists.";
-        return;
-      }
-    }
+  if (data.confirm_password === "") {
+    errors.confirm_password = "Please confirm your password.";
+  } else if (data.confirm_password !== data.password) {
+    errors.confirm_password = "Passwords do not match.";
+  }
 
-    users.push({
-      fullName: fullName,
-      email: email,
-      phone: phone,
-      password: password
-    });
-    localStorage.setItem("quickbite_users", JSON.stringify(users));
+  return errors;
+}
 
+signupForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearErrors();
+
+  const data = {
+    full_name: value("fullName").trim(),
+    email: value("email").trim(),
+    phone: value("phone").trim(),
+    password: value("password"),
+    confirm_password: value("confirmPassword"),
+  };
+
+  const errors = checkInBrowser(data);
+  if (Object.keys(errors).length > 0) {
+    showErrors(errors);
+    return;
+  }
+
+  // Disabled while waiting, so a double click creates one account.
+  signupButton.disabled = true;
+
+  try {
+    await apiRequest("/auth/register", { method: "POST", body: data });
     window.location.href = "login.html";
-  });
+  } catch (error) {
+    showErrors(error.errors);
+    formError.textContent = error.message;
+    signupButton.disabled = false;
+  }
 });
